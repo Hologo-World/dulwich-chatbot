@@ -7,6 +7,7 @@
 // Every item is DCB's own material; confirm usage with DCB marketing.
 // ─────────────────────────────────────────────────────────────
 import { EVIDENCE } from "../compass/journeyData";
+import { DCB_HOME, SECTIONS } from "../site/siteData";
 
 const DCB = "https://beijing.dulwich.org";
 const ASSETS = "https://assets.dulwich.org/dulwich";
@@ -147,4 +148,68 @@ export function cleanAnswer({ question = "", answer = "" }) {
         .replace(/\u0000(\d+)\u0000/g, (_, i) => saved[Number(i)]);
 
     return cleaned.length > 20 ? cleaned : answer;
+}
+
+// ── Pages the Lion mentions out loud ────────────────────────
+// In voice calls the Lion says "the student leadership page of our website"
+// instead of reading a link. Compass recognises the page and shows the link
+// (and its photos) under the caption.
+
+// Extra words people (and the Lion) use for each page, by section id
+const ALIASES = {
+    sports: ["sport", "sports", "pe", "physical education"],
+    arts: ["arts", "art", "music", "drama", "performing arts", "visual arts"],
+    mandarin: ["mandarin", "chinese", "languages"],
+    stem: ["stem", "se21", "science", "technology"],
+    leadership: ["leadership", "student leadership"],
+    cca: ["co-curricular", "cocurricular", "activities", "cca", "ccas"],
+    beyond: ["beyond the classroom", "trips", "residentials"],
+    junior: ["junior school", "junior"],
+    senior: ["senior school", "senior"],
+    ducks: ["ducks", "early years"],
+    ibdp: ["ib", "ib diploma", "ibdp", "diploma"],
+    careers: ["university", "careers", "counselling", "counseling"],
+    overview: ["admissions"],
+    "how-to-apply": ["apply", "application", "how to apply"],
+    fees: ["fees"],
+    visit: ["visit", "visit us", "tours", "campus visit"],
+    enquire: ["enquire", "enquiry", "contact"],
+    wellbeing: ["wellbeing", "well-being", "pastoral"],
+    facilities: ["facilities", "campus", "environment"],
+    "air-quality": ["air quality"],
+    safeguarding: ["safeguarding"],
+    "dulwich-difference": ["dulwich difference"],
+    "vision-values": ["vision", "values"],
+    "academic-results": ["results", "academic results", "igcse"],
+    university: ["matriculation", "university destinations"],
+    "student-stories": ["student stories"],
+    parents: ["parents", "meet our parents"],
+    calendar: ["calendar", "school calendar"],
+    alumni: ["alumni"],
+};
+
+const PAGE_INDEX = SECTIONS.map((s) => ({
+    url: DCB_HOME + s.path,
+    label: s.title,
+    words: [s.title.toLowerCase(), ...(ALIASES[s.id] || [])],
+}));
+
+// "the student leadership page", "our sports section", "the IB Diploma page"
+const PAGE_MENTION = /\b(?:the|our|its)\s+([a-z0-9 &/'’-]{2,50}?)\s+(?:page|section)s?\b/gi;
+
+export function spokenLinks(text = "") {
+    const found = [];
+    for (const m of String(text).matchAll(PAGE_MENTION)) {
+        const phrase = ` ${m[1].toLowerCase()} `;
+        let best = null;
+        PAGE_INDEX.forEach((p) =>
+            p.words.forEach((w) => {
+                if (phrase.includes(` ${w} `) && (!best || w.length > best.len)) {
+                    best = { page: p, len: w.length };
+                }
+            }),
+        );
+        if (best && !found.some((f) => f.url === best.page.url)) found.push(best.page);
+    }
+    return found.slice(0, 3).map(({ url, label }) => ({ url, label }));
 }

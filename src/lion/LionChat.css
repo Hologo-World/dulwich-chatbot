@@ -813,3 +813,35 @@
   font-weight: 600;
   color: var(--muted, #5c6678);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lion-voice__orb--joining,
+  .lion-voice__orb--reconnecting {
+    animation: lion-voice-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+/* Pages the Lion mentioned in a voice call */
+.voice-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: -0.2rem 0 0.6rem;
+  font-size: 0.85rem;
+}
+.voice-pages span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.voice-pages a {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--jade-soft);
+  color: var(--jade);
+  font-weight: 600;
+  text-decoration: none;
+}
+.voice-pages a:hover {
+  text-decoration: underline;
+}

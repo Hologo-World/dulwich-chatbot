@@ -11,11 +11,12 @@ import {
   askInline,
   forgetConversation,
   openAkemaChat,
+  preloadVoice,
   startVoiceCall,
   voiceAvailable,
 } from "../compass/akemaBridge";
 import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
-import { cleanAnswer, mediaFor } from "./media";
+import { cleanAnswer, mediaFor, spokenLinks } from "./media";
 import "./LionChat.css";
 
 // ─────────────────────────────────────────────────────────────
@@ -226,14 +227,7 @@ export function LionProvider({ children, onLink, onOpen }) {
     forgetConversation(id);
   }, []);
 
-  // A link that takes the parent somewhere on the page (a journey card or a
-  // site section) also slides the chat away, so they can see where they landed.
-  // The Lion tab on the right brings the conversation back.
-  const handleLink = useCallback((url) => {
-    const handled = !!onLinkRef.current?.(url);
-    if (handled) setSheetOpen(false);
-    return handled;
-  }, []);
+  const handleLink = useCallback((url) => !!onLinkRef.current?.(url), []);
   const getPageContext = useCallback(() => pageContext.current, []);
   const openViewer = useCallback((item) => setViewer(item), []);
   const closeViewer = useCallback(() => setViewer(null), []);
@@ -397,26 +391,37 @@ function LionSheet() {
   const [call, setCall] = useState(null); // { status, lines, muted, error }
   const callRef = useRef(null);
   const linesRef = useRef([]);
+  const retriesRef = useRef(0);
 
   useEffect(() => {
     if (!sheetOpen) return;
     let alive = true;
-    voiceAvailable().then((ok) => alive && setVoiceOk(ok));
+    voiceAvailable().then((ok) => {
+      if (!alive) return;
+      setVoiceOk(ok);
+      if (ok) preloadVoice(); // ready before the mic is pressed
+    });
     return () => {
       alive = false;
     };
   }, [sheetOpen]);
 
-  const startCall = async () => {
+  const startCall = async (isRetry = false) => {
+    if (!isRetry) retriesRef.current = 0;
     const callKey = activeKey; // the child this call is about
     const context = getPageContext();
     linesRef.current = [];
-    setCall({ status: "connecting", lines: [], muted: false });
+    setCall({
+      status: isRetry ? "reconnecting" : "connecting",
+      lines: [],
+      muted: false,
+    });
     try {
       callRef.current = await startVoiceCall({
         conversationKey: callKey,
         context,
         onContext: (result) => {
+          if (!context) return; // only the voice rules were sent: nothing to show
           const note = {
             id: "context-note",
             role: "note",
@@ -449,6 +454,22 @@ function LionSheet() {
           if (lines.length)
             addEntry({ kind: "voice", source: "a voice call", lines }, callKey);
           callRef.current = null;
+          // The service closed the call before anyone spoke: quietly try once more
+          const spoke = linesRef.current.some(
+            (l) => l.role !== "note" && l.text.trim(),
+          );
+          if (
+            reason &&
+            reason !== "ended" &&
+            !spoke &&
+            retriesRef.current < 1
+          ) {
+            retriesRef.current += 1;
+            console.info("[compass voice] retrying after", reason);
+            setCall({ status: "reconnecting", lines: [], muted: false });
+            setTimeout(() => startCall(true), 800);
+            return;
+          }
           if (reason && reason !== "ended") {
             // The voice service closed the call, not the parent
             setCall({
@@ -703,7 +724,7 @@ function LionSheet() {
             call={call}
             onMute={toggleMute}
             onEnd={endCall}
-            onRetry={startCall}
+            onRetry={() => startCall()}
           />
         ) : (
           <form className="lion-chat__composer" onSubmit={submit}>
@@ -733,7 +754,7 @@ function LionSheet() {
                 <button
                   type="button"
                   className="lion-chat__mic"
-                  onClick={startCall}
+                  onClick={() => startCall()}
                   aria-label="Talk to the Lion"
                   title="Talk to the Lion"
                 >
@@ -932,6 +953,8 @@ function MediaViewer() {
 // ── Voice pieces ────────────────────────────────────────────
 const VOICE_STATUS = {
   connecting: "Connecting to the Lion…",
+  joining: "Waiting for the Lion to join…",
+  reconnecting: "Reconnecting to the Lion…",
   initializing: "Connecting to the Lion…",
   listening: "Listening",
   thinking: "Thinking…",
@@ -992,11 +1015,36 @@ function VoiceTranscript({ lines, live = false }) {
             <div className="lion-msg__body">
               {/* Links in the Lion's words show as links, not [text](url) */}
               <Markdown text={l.text} onLink={handleLink} />
+              {/* Once the line is complete, show the pages it mentioned */}
+              {(!live || l.final) && <SpokenPages text={l.text} />}
             </div>
           </div>
         ),
       )}
     </div>
+  );
+}
+
+// "…on the student leadership page of our website" → the link and its photos
+function SpokenPages({ text }) {
+  const { handleLink } = useLion();
+  const pages = useMemo(() => spokenLinks(text), [text]);
+  const linkText = pages.map((p) => `[${p.label}](${p.url})`).join(" ");
+  if (!pages.length && !/\b(?:campus|tour|facilit)/i.test(text)) return null;
+  return (
+    <>
+      {pages.length > 0 && (
+        <p className="voice-pages">
+          <span>Mentioned:</span>
+          {pages.map((p) => (
+            <LionLink key={p.url} href={p.url} onLink={handleLink}>
+              {p.label}
+            </LionLink>
+          ))}
+        </p>
+      )}
+      <AnswerMedia question={text} answer={linkText} />
+    </>
   );
 }
 
@@ -1038,7 +1086,9 @@ function VoiceBar({ call, onMute, onEnd, onRetry }) {
           className={`lion-voice__btn${call.muted ? " lion-voice__btn--on" : ""}`}
           onClick={onMute}
           aria-pressed={call.muted}
-          disabled={call.status === "connecting"}
+          disabled={["connecting", "joining", "reconnecting"].includes(
+            call.status,
+          )}
         >
           {call.muted ? "Unmute" : "Mute"}
         </button>

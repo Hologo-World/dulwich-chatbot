@@ -309,6 +309,29 @@ export function askInline(question, opts = {}) {
 // Rebuilds the widget's own voice feature for our chat: the same
 // LiveKit client and /voice/token endpoint the widget uses, with our UI.
 
+// The voice library is large: load it once, ahead of the first call
+let livekitPromise = null
+function loadLiveKit(url) {
+    if (!livekitPromise) {
+        livekitPromise = import(/* @vite-ignore */ url).catch((err) => {
+            livekitPromise = null // try again next time
+            throw err
+        })
+    }
+    return livekitPromise
+}
+
+// Call when the chat opens, so pressing the mic starts the call faster
+export async function preloadVoice() {
+    const bot = await waitForChatbot()
+    const url = bot?.state?.voice?.clientUrl
+    if (url) loadLiveKit(url).catch(() => { })
+}
+
+// Timings for each step of a call, in the Console
+let callStart = 0
+const elapsed = () => `${Math.round(performance.now() - callStart)} ms`
+
 // True when Akema has voice switched on for this website and language
 export async function voiceAvailable() {
     loadAkemaWidget()
@@ -350,9 +373,10 @@ export async function startVoiceCall({
     const conversationId =
         conv && conv.status !== 'resolved' && conv.acceptsMessages !== false ? conv.id : bot.ulid()
 
+    callStart = performance.now()
     onStatus?.('connecting')
     const [lk, token] = await Promise.all([
-        import(/* @vite-ignore */ bot.state.voice.clientUrl),
+        loadLiveKit(bot.state.voice.clientUrl),
         bot.api('POST', '/voice/token', { conversationId }),
     ])
 
@@ -373,7 +397,7 @@ export async function startVoiceCall({
     // Diagnostics: who joins and leaves the call, and why it ended
     const who = (p) => `${p.identity}${p.isAgent ? ' (agent)' : ''}`
     room.on(lk.RoomEvent.ParticipantConnected, (p) =>
-        console.info('[compass voice] joined:', who(p)),
+        console.info('[compass voice] joined:', who(p), 'after', elapsed()),
     )
     room.on(lk.RoomEvent.ParticipantDisconnected, (p) =>
         console.info('[compass voice] left:', who(p)),
@@ -395,7 +419,7 @@ export async function startVoiceCall({
     })
     room.on(lk.RoomEvent.Disconnected, (code) => {
         const name = (lk.DisconnectReason && lk.DisconnectReason[code]) || String(code)
-        console.info('[compass voice] call ended:', name, { conversationId })
+        console.info('[compass voice] call ended:', name, 'after', elapsed(), { conversationId })
         finish(name === 'CLIENT_INITIATED' ? 'ended' : name)
     })
 
@@ -422,21 +446,25 @@ export async function startVoiceCall({
     })
 
     try {
+        console.info('[compass voice] token and library ready after', elapsed())
         await room.connect(token.url, token.token)
+        console.info('[compass voice] connected to the call after', elapsed())
         await room.localParticipant.setMicrophoneEnabled(true)
     } catch (err) {
         room.disconnect()
         finish()
         throw err
     }
-    onStatus?.('listening')
+    // Waiting for Akema's voice agent to arrive (its own states take over then)
+    onStatus?.(findAgent(lk, room) ? 'listening' : 'joining')
 
     // Hand the agent the child's details. LiveKit voice agents accept typed
     // input on the "lk.chat" topic as if the parent had said it. The agent
     // joins a moment after us, and messages only reach people already in the
     // call, so wait for it to join and finish its greeting first.
     // Switch off for testing with: window.COMPASS_VOICE_CONTEXT = false
-    if (context && window.COMPASS_VOICE_CONTEXT !== false) {
+    // Sent on every call: the voice rules always, the child's details when known
+    if (window.COMPASS_VOICE_CONTEXT !== false) {
         shareContextWithAgent(lk, room, context).then(
             (ok) => onContext?.(ok ? 'shared' : 'failed'),
             () => onContext?.('failed'),
@@ -475,10 +503,27 @@ function waitFor(check, timeout) {
     })
 }
 
+// The first message of every call. The voice agent treats it as something the
+// parent said, so it sets the rules for the call even if the agent's own
+// instructions don't cover voice.
+const VOICE_RULES =
+    "We're talking out loud, so please never read out links, web addresses, " +
+    "page names in brackets or any formatting. If there's a useful page, just " +
+    "say something like \"there's more on the sport page of our website\". " +
+    "Keep your answers to two or three short sentences, and don't read out lists. " +
+    "Photos and the campus tour appear in the chat on my screen, so you can " +
+    "mention them."
+
+function voiceBriefing(context) {
+    return context
+        ? `Here is what I've already shared on the journey page: ${context} Please use this and don't ask me for it again. ${VOICE_RULES}`
+        : VOICE_RULES
+}
+
 async function shareContextWithAgent(lk, room, context) {
     // 1. The agent has joined (up to 15 s)
     const agent = await waitFor(() => findAgent(lk, room), 15000)
-    if (agent) console.info('[compass voice] agent found:', agent.identity)
+    if (agent) console.info('[compass voice] agent found:', agent.identity, 'after', elapsed())
     if (!agent) {
         console.warn('[compass] the voice agent never joined, so the details were not shared')
         return false
@@ -490,26 +535,23 @@ async function shareContextWithAgent(lk, room, context) {
         12000,
     )
     console.info(
-        '[compass voice] agent state before sending details:',
+        `[compass voice] agent ready after ${elapsed()}, state:`,
         agent.attributes?.['lk.agent.state'] ?? 'unknown',
         listening ? '' : '(timed out waiting for "listening")',
     )
 
     // 3. Send the details to the agent itself
     try {
-        await room.localParticipant.setAttributes?.({ 'compass.context': context })
+        if (context) await room.localParticipant.setAttributes?.({ 'compass.context': context })
     } catch {
         /* attributes are optional */
     }
-    if (typeof room.localParticipant.sendText !== 'function') {
-        console.warn('[compass voice] this LiveKit client cannot send text')
-        return false
-    }
+    if (typeof room.localParticipant.sendText !== 'function') return false
     await room.localParticipant.sendText(
-        `Here is what I've already shared on the journey page: ${context} Please use this and don't ask me for it again.`,
+        voiceBriefing(context),
         { topic: 'lk.chat', destinationIdentities: [agent.identity] },
     )
-    console.info('[compass voice] details sent to', agent.identity)
+    console.info('[compass voice] briefing sent to', agent.identity, 'after', elapsed())
     return true
 }
 
