@@ -9,11 +9,14 @@ import {
 import CompassFamily from "../compass/Family";
 import { loadAkemaWidget, onAkemaLinkClick } from "../compass/akemaBridge";
 import {
+  LanguagePicker,
   LionAnswerCard,
   LionProvider,
   useLion,
   useLionAnswer,
 } from "../lion/Lion";
+import ReportModal from "../compass/Report";
+import { loadFamily } from "../compass/storage";
 import {
   DCB_HOME,
   HOME_QUESTIONS,
@@ -176,6 +179,7 @@ function Header({ route }) {
         ))}
       </nav>
       <div className="site-header__actions">
+        <LanguagePicker compact />
         <button type="button" className="header-journey" onClick={journey.open}>
           Start a journey
         </button>
@@ -187,6 +191,7 @@ function Header({ route }) {
 // The journey as a full-screen experience on top of the site
 function JourneyOverlay({ open }) {
   const { close } = useJourney();
+  const [reportFor, setReportFor] = useState(null); // a child's id
   const ref = useRef(null);
 
   useEffect(() => {
@@ -217,7 +222,16 @@ function JourneyOverlay({ open }) {
           🦁
         </span>
         <p className="journey-overlay__title">Your family’s journeys</p>
-
+        <div className="journey-overlay__tools">
+          <LanguagePicker compact />
+          <button
+            type="button"
+            className="journey-overlay__share"
+            onClick={() => setReportFor(loadFamily()?.activeId || null)}
+          >
+            Share report
+          </button>
+        </div>
         <button
           type="button"
           className="journey-overlay__close"
@@ -230,6 +244,9 @@ function JourneyOverlay({ open }) {
       <div className="journey-overlay__body">
         <CompassFamily />
       </div>
+      {reportFor && (
+        <ReportModal childId={reportFor} onClose={() => setReportFor(null)} />
+      )}
     </div>
   );
 }

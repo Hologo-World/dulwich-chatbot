@@ -11,7 +11,9 @@ import {
   askInline,
   forgetConversation,
   openAkemaChat,
+  getLanguages,
   preloadVoice,
+  setLanguage,
   startVoiceCall,
   voiceAvailable,
 } from "../compass/akemaBridge";
@@ -100,6 +102,23 @@ export function LionProvider({ children, onLink, onOpen }) {
   const [requestedChild, setRequestedChild] = useState(null);
   const [viewer, setViewer] = useState(null); // a photo, video or the tour, shown in Compass
 
+  // The Lion's language: what Akema has switched on for this website
+  const [languages, setLanguages] = useState({
+    current: "en",
+    options: [{ tag: "en", name: "English" }],
+  });
+  const langRef = useRef(languages);
+  useEffect(() => {
+    langRef.current = languages;
+  }, [languages]);
+  useEffect(() => {
+    getLanguages().then((l) => l && setLanguages(l));
+  }, []);
+  const changeLanguage = useCallback(async (tag) => {
+    setLanguages((l) => ({ ...l, current: tag }));
+    await setLanguage(tag);
+  }, []);
+
   const onLinkRef = useRef(onLink);
   const onOpenRef = useRef(onOpen);
   useEffect(() => {
@@ -131,13 +150,25 @@ export function LionProvider({ children, onLink, onOpen }) {
       ...t,
       { id, question, source, status: "pending", at: new Date().toISOString() },
     ]);
-    const message =
+    // Akema accepts up to 500 characters per message: if the child's details
+    // and the question don't fit together, send the question on its own
+    // (the details stay "unsent", so they go with the next question that fits)
+    const withContext =
       context && context !== sent.current[key]
         ? `${context} ${question}`
-        : question;
+        : null;
+    const contextFits = withContext && withContext.length <= 440;
+    const base = contextFits ? withContext : question;
+    // Outside English, ask for answers in the chosen language
+    const lang = langRef.current;
+    const langName = lang.options.find((o) => o.tag === lang.current)?.name;
+    const message =
+      lang.current !== "en" && langName
+        ? `${base} (Please answer in ${langName}.)`
+        : base;
     try {
       const answer = await askInline(message, { conversationKey: key });
-      if (context) {
+      if (context && (contextFits || context === sent.current[key])) {
         sent.current = { ...sent.current, [key]: context };
         writeJSON(SENT_KEY, sent.current);
       }
@@ -229,6 +260,11 @@ export function LionProvider({ children, onLink, onOpen }) {
 
   const handleLink = useCallback((url) => !!onLinkRef.current?.(url), []);
   const getPageContext = useCallback(() => pageContext.current, []);
+  const threadsRef = useRef(threads);
+  useEffect(() => {
+    threadsRef.current = threads;
+  }, [threads]);
+  const getThread = useCallback((key) => threadsRef.current[key] || [], []);
   const openViewer = useCallback((item) => setViewer(item), []);
   const closeViewer = useCallback(() => setViewer(null), []);
   const thread = threads[activeKey] || [];
@@ -257,6 +293,9 @@ export function LionProvider({ children, onLink, onOpen }) {
       viewer,
       openViewer,
       closeViewer,
+      getThread,
+      languages,
+      changeLanguage,
       openChat: openAkemaChat,
     }),
     [
@@ -282,6 +321,9 @@ export function LionProvider({ children, onLink, onOpen }) {
       viewer,
       openViewer,
       closeViewer,
+      getThread,
+      languages,
+      changeLanguage,
     ],
   );
 
@@ -420,6 +462,8 @@ function LionSheet() {
       callRef.current = await startVoiceCall({
         conversationKey: callKey,
         context,
+        onAudioBlocked: (blocked) =>
+          setCall((c) => (c ? { ...c, audioBlocked: blocked } : c)),
         onContext: (result) => {
           if (!context) return; // only the voice rules were sent: nothing to show
           const note = {
@@ -437,7 +481,8 @@ function LionSheet() {
           setCall((c) => (c ? { ...c, lines: linesRef.current } : c));
         },
         onStatus: (status) => setCall((c) => (c ? { ...c, status } : c)),
-        onTranscript: (seg) => {
+        onTranscript: (raw) => {
+          const seg = { ...raw, text: cleanSpoken(raw.text) };
           // What the parent says can shape the journey (e.g. "he loves to read")
           if (seg.final && seg.role === "user") tellJourney(seg.text, callKey);
           const lines = linesRef.current.some((l) => l.id === seg.id)
@@ -496,6 +541,29 @@ function LionSheet() {
     }
   };
 
+  // If the Lion stays silent for 15 s after joining, offer to reconnect
+  const lionSpoke = !!call?.lines?.some(
+    (l) => l.role === "assistant" && l.text.trim(),
+  );
+  useEffect(() => {
+    if (!call || lionSpoke || call.stalled) return;
+    if (!["listening", "speaking", "thinking"].includes(call.status)) return;
+    const t = setTimeout(() => {
+      console.warn("[compass voice] the Lion hasn't spoken for 15 s");
+      setCall((c) => (c ? { ...c, stalled: true } : c));
+    }, 15000);
+    return () => clearTimeout(t);
+  }, [call, lionSpoke]);
+
+  const reconnect = () => {
+    if (callRef.current) {
+      const old = callRef.current;
+      callRef.current = null;
+      old.end();
+    }
+    startCall();
+  };
+
   const toggleMute = () => {
     if (!call || !callRef.current) return;
     const muted = !call.muted;
@@ -508,10 +576,8 @@ function LionSheet() {
     else setCall(null);
   };
 
-  // Hiding the chat, or switching to another child, ends any call
-  useEffect(() => {
-    if (!sheetOpen && callRef.current) callRef.current.end();
-  }, [sheetOpen]);
+  // Switching to another child ends any call. Hiding the chat doesn't:
+  // the call carries on in a small bar (MiniCall) while the parent browses.
   useEffect(() => {
     if (callRef.current) callRef.current.end();
   }, [activeKey]);
@@ -725,6 +791,8 @@ function LionSheet() {
             onMute={toggleMute}
             onEnd={endCall}
             onRetry={() => startCall()}
+            onEnableAudio={() => callRef.current?.enableAudio()}
+            onReconnect={reconnect}
           />
         ) : (
           <form className="lion-chat__composer" onSubmit={submit}>
@@ -776,6 +844,15 @@ function LionSheet() {
           </form>
         )}
       </section>
+
+      {call && !sheetOpen && (
+        <MiniCall
+          call={call}
+          onOpen={openSheet}
+          onMute={toggleMute}
+          onEnd={endCall}
+        />
+      )}
     </>
   );
 }
@@ -950,6 +1027,90 @@ function MediaViewer() {
   );
 }
 
+// The agent sometimes writes its tools as text ("call:end_call{}");
+// keep that out of the captions
+function cleanSpoken(text = "") {
+  return String(text)
+    .replace(/\bcall\s*:\s*\w+\s*(?:\{[^}]*\}|\([^)]*\))?/gi, "")
+    .replace(
+      /\b(?:end_call|hang_up|transfer_call)\s*(?:\{[^}]*\}|\([^)]*\))/gi,
+      "",
+    )
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+// A call that carries on while the chat is hidden
+function MiniCall({ call, onOpen, onMute, onEnd }) {
+  const state = VOICE_STATUS[call.status] ? call.status : "listening";
+  return (
+    <div className="mini-call" role="region" aria-label="Call with the Lion">
+      <button type="button" className="mini-call__open" onClick={onOpen}>
+        <span
+          className={`mini-call__orb lion-voice__orb--${state}`}
+          aria-hidden="true"
+        >
+          🦁
+        </span>
+        <span className="mini-call__text">
+          <strong>On a call with the Lion</strong>
+          <small>
+            {call.muted ? "Microphone off" : VOICE_STATUS[state] || "In a call"}
+          </small>
+        </span>
+      </button>
+      {call.status !== "error" && (
+        <button
+          type="button"
+          className={`mini-call__btn${call.muted ? " mini-call__btn--on" : ""}`}
+          onClick={onMute}
+          aria-pressed={call.muted}
+        >
+          {call.muted ? "Unmute" : "Mute"}
+        </button>
+      )}
+      <button
+        type="button"
+        className="mini-call__btn mini-call__btn--end"
+        onClick={onEnd}
+      >
+        End
+      </button>
+    </div>
+  );
+}
+
+// Language for the Lion (from Akema's settings). Mandarin is shown as
+// coming soon if it isn't switched on yet.
+export function LanguagePicker({ compact = false }) {
+  const { languages, changeLanguage } = useLion();
+  const hasChinese = languages.options.some((o) => o.tag.startsWith("zh"));
+  return (
+    <label className={`lang-picker${compact ? " lang-picker--compact" : ""}`}>
+      <span className="lang-picker__icon" aria-hidden="true">
+        🌐
+      </span>
+      <span className="sr-only">Language</span>
+      <select
+        value={languages.current}
+        onChange={(e) => changeLanguage(e.target.value)}
+        aria-label="Language for the Lion"
+      >
+        {languages.options.map((o) => (
+          <option key={o.tag} value={o.tag}>
+            {o.name}
+          </option>
+        ))}
+        {!hasChinese && (
+          <option value="zh-coming" disabled>
+            中文 (coming soon)
+          </option>
+        )}
+      </select>
+    </label>
+  );
+}
+
 // ── Voice pieces ────────────────────────────────────────────
 const VOICE_STATUS = {
   connecting: "Connecting to the Lion…",
@@ -1048,7 +1209,14 @@ function SpokenPages({ text }) {
   );
 }
 
-function VoiceBar({ call, onMute, onEnd, onRetry }) {
+function VoiceBar({
+  call,
+  onMute,
+  onEnd,
+  onRetry,
+  onEnableAudio,
+  onReconnect,
+}) {
   if (call.status === "error") {
     return (
       <div className="lion-voice" role="status">
@@ -1080,6 +1248,28 @@ function VoiceBar({ call, onMute, onEnd, onRetry }) {
       <p className="lion-voice__status" role="status" aria-live="polite">
         {call.muted ? "Microphone off" : VOICE_STATUS[state]}
       </p>
+      {call.audioBlocked && (
+        <button
+          type="button"
+          className="lion-voice__hint-btn"
+          onClick={onEnableAudio}
+        >
+          🔊 Tap to hear the Lion
+        </button>
+      )}
+      {call.stalled && !call.audioBlocked && (
+        <p className="lion-voice__hint">
+          The Lion hasn’t said anything yet. Try saying hello, or{" "}
+          <button
+            type="button"
+            className="lion-voice__link"
+            onClick={onReconnect}
+          >
+            reconnect
+          </button>
+          .
+        </p>
+      )}
       <div className="lion-voice__actions">
         <button
           type="button"

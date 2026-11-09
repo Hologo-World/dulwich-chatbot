@@ -250,7 +250,12 @@ async function askInlineNow(question, { conversationKey, timeout = 60000 } = {})
     rawListeners.add(onRaw)
 
     try {
-        const text = question.trim()
+        // Akema rejects messages over 500 characters
+        let text = question.trim()
+        if (text.length > 500) {
+            console.warn('[compass] message shortened to 500 characters')
+            text = `${text.slice(0, 497)}…`
+        }
         sentByCompass.add(text)
         await bot.send(text)
 
@@ -354,11 +359,13 @@ export async function voiceAvailable() {
 // context: the child's details as a sentence, handed to the voice agent as
 // soon as the call connects, so it never has to ask for them again.
 // onContext('shared' | 'failed'): whether the agent received the details
+// onAudioBlocked(true|false): the browser is blocking the Lion's sound
 export async function startVoiceCall({
     onStatus,
     onTranscript,
     onEnd,
     onContext,
+    onAudioBlocked,
     conversationKey,
     context,
 } = {}) {
@@ -385,10 +392,12 @@ export async function startVoiceCall({
     const room = new lk.Room()
     const audio = new Set()
     let ended = false
+    let agentWatch = null
     // reason: 'ended' when the parent hangs up, otherwise LiveKit's reason name
     const finish = (reason = 'ended') => {
         if (ended) return
         ended = true
+        clearTimeout(agentWatch)
         audio.forEach((el) => el.remove())
         audio.clear()
         onEnd?.(reason)
@@ -450,6 +459,19 @@ export async function startVoiceCall({
         await room.connect(token.url, token.token)
         console.info('[compass voice] connected to the call after', elapsed())
         await room.localParticipant.setMicrophoneEnabled(true)
+
+        // Browsers only play sound after a click. Unlock it now, and say so if
+        // it's still blocked (e.g. after an automatic reconnect)
+        room.on(lk.RoomEvent.AudioPlaybackStatusChanged, () => {
+            console.info('[compass voice] sound allowed:', room.canPlaybackAudio)
+            onAudioBlocked?.(!room.canPlaybackAudio)
+        })
+        try {
+            await room.startAudio()
+        } catch {
+            /* reported through canPlaybackAudio */
+        }
+        onAudioBlocked?.(!room.canPlaybackAudio)
     } catch (err) {
         room.disconnect()
         finish()
@@ -457,6 +479,15 @@ export async function startVoiceCall({
     }
     // Waiting for Akema's voice agent to arrive (its own states take over then)
     onStatus?.(findAgent(lk, room) ? 'listening' : 'joining')
+
+    // If the Lion hasn't joined within 12 s, start over (the first call of a
+    // session is often slow to get an agent)
+    agentWatch = setTimeout(() => {
+        if (ended || findAgent(lk, room)) return
+        console.warn('[compass voice] the Lion did not join within 12 s')
+        finish('AGENT_TIMEOUT')
+        room.disconnect()
+    }, 12000)
 
     // Hand the agent the child's details. LiveKit voice agents accept typed
     // input on the "lk.chat" topic as if the parent had said it. The agent
@@ -472,6 +503,15 @@ export async function startVoiceCall({
     }
 
     return {
+        // Call from a click to let the Lion's voice play
+        enableAudio: async () => {
+            try {
+                await room.startAudio()
+            } catch {
+                /* still blocked */
+            }
+            onAudioBlocked?.(!room.canPlaybackAudio)
+        },
         setMuted: (muted) => room.localParticipant.setMicrophoneEnabled(!muted),
         end: () => {
             finish('ended')
@@ -512,7 +552,9 @@ const VOICE_RULES =
     "say something like \"there's more on the sport page of our website\". " +
     "Keep your answers to two or three short sentences, and don't read out lists. " +
     "Photos and the campus tour appear in the chat on my screen, so you can " +
-    "mention them."
+    "mention them. " +
+    "Please don't end the call yourself, even if I say thank you; I'll hang up " +
+    "with the End call button when I'm finished."
 
 function voiceBriefing(context) {
     return context
@@ -552,6 +594,41 @@ async function shareContextWithAgent(lk, room, context) {
         { topic: 'lk.chat', destinationIdentities: [agent.identity] },
     )
     console.info('[compass voice] briefing sent to', agent.identity, 'after', elapsed())
+    return true
+}
+
+// ── Language ────────────────────────────────────────────────
+// The languages switched on for this website in Akema, and the current one
+export async function getLanguages() {
+    loadAkemaWidget()
+    const bot = await waitForChatbot()
+    if (!bot) return null
+    const langs = bot.state.website?.languages || {}
+    const details = langs.details || {}
+    const enabled = Array.isArray(langs.enabled) && langs.enabled.length ? langs.enabled : ['en']
+    return {
+        current: bot.state.language || 'en',
+        options: enabled.map((tag) => ({ tag, name: details[tag]?.name || tag })),
+    }
+}
+
+// Switches the Lion's language (the same thing the widget's language menu does)
+export async function setLanguage(tag) {
+    const bot = await waitForChatbot()
+    if (!bot) return false
+    bot.state.language = tag
+    try {
+        localStorage.setItem(`chatbot.language.${bot.config?.publicKey || 'anonymous'}`, tag)
+    } catch {
+        /* storage unavailable */
+    }
+    try {
+        if (bot.state.visitorId) {
+            await bot.api('PATCH', `/visitors/${bot.state.visitorId}`, { language: tag })
+        }
+    } catch (err) {
+        console.warn('[compass] could not save the language with Akema', err)
+    }
     return true
 }
 

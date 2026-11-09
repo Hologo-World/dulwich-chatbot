@@ -45,7 +45,7 @@ function contextTags(ctx) {
   return tags;
 }
 
-function selectedLabels(ctx) {
+export function selectedLabels(ctx) {
   return GROUPS.flatMap((g) =>
     ctx[g].map((id) => findOption(id)?.label),
   ).filter(Boolean);
@@ -274,7 +274,7 @@ function teaserFor(id) {
 
 // Turns the parent's selections into a natural message for the Lion
 // `who` names the child, so the Lion keeps each child's details apart
-function describeContext(ctx, who = "My child") {
+export function describeContext(ctx, who = "My child") {
   const labels = (g) =>
     ctx[g].map((id) => findOption(id)?.label).filter(Boolean);
   const list = (arr) =>

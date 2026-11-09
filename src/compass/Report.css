@@ -1,0 +1,270 @@
+/* ── The journey report ─────────────────────── */
+.report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 2rem 1rem;
+  background: rgba(21, 35, 59, 0.6);
+}
+.report {
+  --ink: #15233b;
+  --paper: #f6f7f9;
+  --red: #9e2b25;
+  --jade: #2e6a5c;
+  --jade-soft: #eaf3f0;
+  --muted: #5c6678;
+  --line: #e1e5eb;
+  position: relative;
+  width: min(820px, 100%);
+  height: max-content;
+  padding: 2rem 2.25rem 2.5rem;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Figtree", system-ui, sans-serif;
+  line-height: 1.55;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+.report h2,
+.report h3 {
+  font-family: "Literata", Georgia, serif;
+  color: var(--ink);
+}
+.report__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 3px solid var(--red);
+}
+.report__head h2 {
+  margin: 0.2rem 0;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  line-height: 1.15;
+}
+.report__kicker,
+.report__date {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.report__kicker {
+  font-weight: 600;
+  color: var(--red);
+}
+.report__close {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.report__close:hover {
+  background: var(--paper);
+}
+.report__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.report__btn {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.report__btn:hover {
+  border-color: var(--ink);
+}
+.report__btn--primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.report__section {
+  margin-top: 1.75rem;
+}
+.report__section h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+.report__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report__chips li {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: var(--jade-soft);
+  color: var(--jade);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.report__summary {
+  padding: 1.25rem 1.4rem;
+  border-left: 3px solid var(--jade);
+  border-radius: 0 14px 14px 0;
+  background: var(--jade-soft);
+}
+.report__summary .md a {
+  color: var(--jade);
+  font-weight: 600;
+}
+.report__error,
+.report__muted {
+  color: var(--muted);
+  margin: 0;
+}
+.report__journey {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report__journey li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  break-inside: avoid;
+}
+.report__journey img {
+  width: 140px;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.report__journey p {
+  margin: 0 0 0.25rem;
+}
+.report__stage {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.report__title {
+  font-family: "Literata", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.report__journey a,
+.report__links a {
+  color: var(--jade);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.report__qa {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report__qa li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+.report__qa p {
+  margin: 0;
+}
+.report__q {
+  font-weight: 600;
+}
+.report__links {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0.5rem 0 1rem;
+}
+.report__fine {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.report__toast {
+  position: sticky;
+  bottom: 0;
+  margin: 1.5rem auto 0;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  .report {
+    padding: 1.5rem 1.25rem 2rem;
+  }
+  .report__journey li {
+    flex-direction: column;
+  }
+  .report__journey img {
+    width: 100%;
+  }
+}
+
+/* Save as PDF: print only the report, as normal flowing pages */
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important; /* the journey locks scrolling on screen */
+    background: #fff !important;
+  }
+  body > *:not(.report-backdrop) {
+    display: none !important; /* the site, the journey, the chat, the widget */
+  }
+  .report-backdrop {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+  .report {
+    width: 100% !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .report__actions,
+  .report__close,
+  .report__toast {
+    display: none !important;
+  }
+  .report__section {
+    break-inside: avoid-page;
+  }
+  .report__journey li,
+  .report__qa li {
+    break-inside: avoid;
+  }
+  .report__summary {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

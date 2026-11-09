@@ -1053,6 +1053,37 @@ body {
   outline-offset: 2px;
 }
 
-.journey-overlay__close {
+/* Journey bar: language and the report */
+.journey-overlay__tools {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.journey-overlay__tools + .journey-overlay__close {
+  margin-left: 0;
+}
+.journey-overlay__share {
+  padding: 0.5rem 1.05rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.journey-overlay__share:hover {
+  background: #8a241f;
+}
+@media (max-width: 640px) {
+  .journey-overlay__bar {
+    flex-wrap: wrap;
+  }
+  .journey-overlay__tools {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
 }
