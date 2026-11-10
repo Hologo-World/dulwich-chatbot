@@ -314,6 +314,38 @@ export function askInline(question, opts = {}) {
 // Rebuilds the widget's own voice feature for our chat: the same
 // LiveKit client and /voice/token endpoint the widget uses, with our UI.
 
+// An error with a code the chat can explain:
+//   mic-denied, mic-missing, mic-busy, lines-busy
+function voiceError(code, message) {
+    const err = new Error(message)
+    err.code = code
+    return err
+}
+
+// Check the microphone BEFORE asking Akema for a voice line, so a
+// microphone problem never uses up one of their limited lines
+async function checkMicrophone() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        throw voiceError('mic-missing', 'This browser cannot use a microphone here.')
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        stream.getTracks().forEach((t) => t.stop())
+    } catch (err) {
+        console.warn('[compass voice] microphone check failed:', err.name, err.message)
+        if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
+            throw voiceError('mic-denied', 'Microphone access was blocked.')
+        }
+        if (err.name === 'NotFoundError' || err.name === 'OverconstrainedError') {
+            throw voiceError('mic-missing', 'No microphone was found.')
+        }
+        if (err.name === 'NotReadableError' || err.name === 'AbortError') {
+            throw voiceError('mic-busy', 'The microphone is being used by another app.')
+        }
+        throw voiceError('mic-denied', err.message || 'The microphone could not be used.')
+    }
+}
+
 // The voice library is large: load it once, ahead of the first call
 let livekitPromise = null
 function loadLiveKit(url) {
@@ -368,6 +400,7 @@ export async function startVoiceCall({
     onAudioBlocked,
     conversationKey,
     context,
+    fresh = false, // start a new Akema conversation (used when retries keep failing)
 } = {}) {
     loadAkemaWidget()
     const bot = await waitForChatbot()
@@ -377,15 +410,29 @@ export async function startVoiceCall({
 
     // Join the current conversation if it's open, so voice and text share it
     const conv = bot.state.conversation
-    const conversationId =
-        conv && conv.status !== 'resolved' && conv.acceptsMessages !== false ? conv.id : bot.ulid()
+    const reuse = !fresh && conv && conv.status !== 'resolved' && conv.acceptsMessages !== false
+    const conversationId = reuse ? conv.id : bot.ulid()
+    if (!reuse) bot.state.conversation = null
+    if (fresh) console.info('[compass voice] starting in a fresh conversation')
 
     callStart = performance.now()
     onStatus?.('connecting')
-    const [lk, token] = await Promise.all([
-        loadLiveKit(bot.state.voice.clientUrl),
-        bot.api('POST', '/voice/token', { conversationId }),
-    ])
+    await checkMicrophone()
+    console.info('[compass voice] microphone OK after', elapsed())
+
+    let lk, token
+    try {
+        ;[lk, token] = await Promise.all([
+            loadLiveKit(bot.state.voice.clientUrl),
+            bot.api('POST', '/voice/token', { conversationId }),
+        ])
+    } catch (err) {
+        // Akema has a limited number of simultaneous voice calls ("lines")
+        if (err?.status === 503 || /busy/i.test(err?.message || '')) {
+            throw voiceError('lines-busy', err.message || 'Every voice line is busy.')
+        }
+        throw err
+    }
 
     rememberConversation(conversationKey, token.conversationId || conversationId)
 
@@ -480,14 +527,14 @@ export async function startVoiceCall({
     // Waiting for Akema's voice agent to arrive (its own states take over then)
     onStatus?.(findAgent(lk, room) ? 'listening' : 'joining')
 
-    // If the Lion hasn't joined within 12 s, start over (the first call of a
-    // session is often slow to get an agent)
+    // If the Lion hasn't joined within 25 s, give up on this attempt. Each
+    // attempt holds one of Akema's voice lines, so don't give up too early.
     agentWatch = setTimeout(() => {
         if (ended || findAgent(lk, room)) return
-        console.warn('[compass voice] the Lion did not join within 12 s')
+        console.warn('[compass voice] the Lion did not join within 25 s')
         finish('AGENT_TIMEOUT')
         room.disconnect()
-    }, 12000)
+    }, 25000)
 
     // Hand the agent the child's details. LiveKit voice agents accept typed
     // input on the "lk.chat" topic as if the parent had said it. The agent
@@ -552,9 +599,7 @@ const VOICE_RULES =
     "say something like \"there's more on the sport page of our website\". " +
     "Keep your answers to two or three short sentences, and don't read out lists. " +
     "Photos and the campus tour appear in the chat on my screen, so you can " +
-    "mention them. " +
-    "Please don't end the call yourself, even if I say thank you; I'll hang up " +
-    "with the End call button when I'm finished."
+    "mention them."
 
 function voiceBriefing(context) {
     return context
@@ -564,7 +609,7 @@ function voiceBriefing(context) {
 
 async function shareContextWithAgent(lk, room, context) {
     // 1. The agent has joined (up to 15 s)
-    const agent = await waitFor(() => findAgent(lk, room), 15000)
+    const agent = await waitFor(() => findAgent(lk, room), 25000)
     if (agent) console.info('[compass voice] agent found:', agent.identity, 'after', elapsed())
     if (!agent) {
         console.warn('[compass] the voice agent never joined, so the details were not shared')

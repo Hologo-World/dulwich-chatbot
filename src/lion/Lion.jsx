@@ -450,6 +450,9 @@ function LionSheet() {
 
   const startCall = async (isRetry = false) => {
     if (!isRetry) retriesRef.current = 0;
+    // The second retry starts a fresh Akema conversation, in case the
+    // child's conversation is what's stopping the call
+    const fresh = false;
     const callKey = activeKey; // the child this call is about
     const context = getPageContext();
     linesRef.current = [];
@@ -462,6 +465,7 @@ function LionSheet() {
       callRef.current = await startVoiceCall({
         conversationKey: callKey,
         context,
+        fresh,
         onAudioBlocked: (blocked) =>
           setCall((c) => (c ? { ...c, audioBlocked: blocked } : c)),
         onContext: (result) => {
@@ -492,36 +496,50 @@ function LionSheet() {
           setCall((c) => (c ? { ...c, lines } : c));
         },
         onEnd: (reason) => {
-          // Keep the call in the conversation as a transcript
-          const lines = linesRef.current.filter(
-            (l) => l.role !== "note" && l.text.trim(),
-          );
-          if (lines.length)
-            addEntry({ kind: "voice", source: "a voice call", lines }, callKey);
-          callRef.current = null;
-          // The service closed the call before anyone spoke: quietly try once more
           const spoke = linesRef.current.some(
             (l) => l.role !== "note" && l.text.trim(),
           );
-          if (
-            reason &&
-            reason !== "ended" &&
-            !spoke &&
-            retriesRef.current < 1
-          ) {
+          const byService = reason && reason !== "ended";
+
+          // A call that never got going: try again (up to twice)
+          // One retry only: every attempt holds one of Akema's voice lines
+          if (byService && !spoke && retriesRef.current < 1) {
             retriesRef.current += 1;
-            console.info("[compass voice] retrying after", reason);
+            console.info(
+              `[compass voice] retry ${retriesRef.current} after`,
+              reason,
+            );
+            callRef.current = null;
             setCall({ status: "reconnecting", lines: [], muted: false });
             setTimeout(() => startCall(true), 800);
             return;
           }
-          if (reason && reason !== "ended") {
-            // The voice service closed the call, not the parent
+
+          // Keep the call in the conversation as a transcript. If the Lion
+          // ended it after talking (e.g. after saying goodbye), that's a
+          // normal ending, so just note it.
+          const lines = linesRef.current.filter(
+            (l) => l.role !== "note" && l.text.trim(),
+          );
+          if (lines.length) {
+            if (byService) {
+              lines.push({
+                id: "ended-note",
+                role: "note",
+                text: "The Lion ended the call",
+              });
+            }
+            addEntry({ kind: "voice", source: "a voice call", lines }, callKey);
+          }
+          callRef.current = null;
+
+          if (byService && !spoke) {
             setCall({
               status: "error",
               lines: [],
               muted: false,
-              error: `The voice service ended the call (${reason}). You can try again, or keep typing.`,
+              error:
+                "The Lion couldn’t join the call just now. Try again in a moment, or keep typing.",
             });
           } else {
             setCall(null);
@@ -535,8 +553,7 @@ function LionSheet() {
         status: "error",
         lines: [],
         muted: false,
-        error:
-          "The call couldn’t start. Check that the browser can use your microphone, then try again.",
+        error: VOICE_ERRORS[err?.code] || VOICE_ERRORS.default,
       });
     }
   };
@@ -1112,6 +1129,20 @@ export function LanguagePicker({ compact = false }) {
 }
 
 // ── Voice pieces ────────────────────────────────────────────
+// What went wrong, in words a parent can act on
+const VOICE_ERRORS = {
+  "mic-denied":
+    "Compass needs your microphone to talk with the Lion. Allow microphone access (the icon in your browser’s address bar), then try again.",
+  "mic-missing":
+    "No microphone was found. Connect one, or keep chatting by typing.",
+  "mic-busy":
+    "Your microphone is being used by another app, such as a video call. Close it, then try again.",
+  "lines-busy":
+    "All of the Lion’s voice lines are busy right now. Please try again in a few minutes, or keep typing.",
+  default:
+    "The call couldn’t start just now. Try again in a moment, or keep typing.",
+};
+
 const VOICE_STATUS = {
   connecting: "Connecting to the Lion…",
   joining: "Waiting for the Lion to join…",
