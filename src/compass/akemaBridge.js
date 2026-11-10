@@ -441,9 +441,18 @@ export async function startVoiceCall({
     let ended = false
     let agentWatch = null
     // reason: 'ended' when the parent hangs up, otherwise LiveKit's reason name
+    // Closing or refreshing the page mid-call: leave the room straight away so
+    // the line is freed now, not when Akema's server notices
+    const leaveOnPageHide = () => {
+        console.info('[compass voice] page closing: leaving the call')
+        room.disconnect()
+    }
+    window.addEventListener('pagehide', leaveOnPageHide)
+
     const finish = (reason = 'ended') => {
         if (ended) return
         ended = true
+        window.removeEventListener('pagehide', leaveOnPageHide)
         clearTimeout(agentWatch)
         audio.forEach((el) => el.remove())
         audio.clear()

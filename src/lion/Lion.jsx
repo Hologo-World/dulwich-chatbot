@@ -18,6 +18,7 @@ import {
   voiceAvailable,
 } from "../compass/akemaBridge";
 import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
+import { findGapTopics, logGap } from "../compass/gaps";
 import { cleanAnswer, mediaFor, spokenLinks } from "./media";
 import "./LionChat.css";
 
@@ -99,6 +100,10 @@ export function LionProvider({ children, onLink, onOpen }) {
   const [contextLabel, setContextLabel] = useState(null); // e.g. "Maya"
   const [memory, setMemory] = useState([]); // e.g. ["Year 4, age 8", "Art"]
   const [familyList, setFamilyList] = useState([]); // [{ id, label }]
+  const familyListRef = useRef(familyList);
+  useEffect(() => {
+    familyListRef.current = familyList;
+  }, [familyList]);
   const [requestedChild, setRequestedChild] = useState(null);
   const [viewer, setViewer] = useState(null); // a photo, video or the tour, shown in Compass
 
@@ -168,6 +173,14 @@ export function LionProvider({ children, onLink, onOpen }) {
         : base;
     try {
       const answer = await askInline(message, { conversationKey: key });
+      // "I don't have verified DCB information about X" → the gap list
+      findGapTopics(answer).forEach((topic) =>
+        logGap(topic, {
+          source: "chat",
+          question,
+          child: familyListRef.current.find((c) => c.id === key)?.label || null,
+        }),
+      );
       if (context && (contextFits || context === sent.current[key])) {
         sent.current = { ...sent.current, [key]: context };
         writeJSON(SENT_KEY, sent.current);
@@ -258,7 +271,14 @@ export function LionProvider({ children, onLink, onOpen }) {
     forgetConversation(id);
   }, []);
 
-  const handleLink = useCallback((url) => !!onLinkRef.current?.(url), []);
+  // A link that takes the parent somewhere on the page (a journey card or a
+  // site section) also slides the chat away, so they can see where they landed.
+  // The Lion tab on the right brings the conversation back.
+  const handleLink = useCallback((url) => {
+    const handled = !!onLinkRef.current?.(url);
+    if (handled) setSheetOpen(false);
+    return handled;
+  }, []);
   const getPageContext = useCallback(() => pageContext.current, []);
   const threadsRef = useRef(threads);
   useEffect(() => {
@@ -448,7 +468,12 @@ function LionSheet() {
     };
   }, [sheetOpen]);
 
+  const startingRef = useRef(false);
+
   const startCall = async (isRetry = false) => {
+    // One call at a time: ignore double taps (Akema allows 3 calls in total)
+    if (!isRetry && (startingRef.current || callRef.current)) return;
+    startingRef.current = true;
     if (!isRetry) retriesRef.current = 0;
     // The second retry starts a fresh Akema conversation, in case the
     // child's conversation is what's stopping the call
@@ -489,6 +514,19 @@ function LionSheet() {
           const seg = { ...raw, text: cleanSpoken(raw.text) };
           // What the parent says can shape the journey (e.g. "he loves to read")
           if (seg.final && seg.role === "user") tellJourney(seg.text, callKey);
+          // What the Lion says it doesn't know goes on the gap list
+          if (seg.final && seg.role === "assistant") {
+            const asked = [...linesRef.current]
+              .reverse()
+              .find((l) => l.role === "user");
+            findGapTopics(seg.text).forEach((topic) =>
+              logGap(topic, {
+                source: "voice",
+                question: asked?.text || null,
+                child: contextLabel || null,
+              }),
+            );
+          }
           const lines = linesRef.current.some((l) => l.id === seg.id)
             ? linesRef.current.map((l) => (l.id === seg.id ? seg : l))
             : [...linesRef.current, seg];
@@ -496,6 +534,7 @@ function LionSheet() {
           setCall((c) => (c ? { ...c, lines } : c));
         },
         onEnd: (reason) => {
+          startingRef.current = false;
           const spoke = linesRef.current.some(
             (l) => l.role !== "note" && l.text.trim(),
           );
@@ -511,7 +550,8 @@ function LionSheet() {
             );
             callRef.current = null;
             setCall({ status: "reconnecting", lines: [], muted: false });
-            setTimeout(() => startCall(true), 800);
+            // Give the abandoned room a few seconds to close and free its line
+            setTimeout(() => startCall(true), 5000);
             return;
           }
 
@@ -546,8 +586,10 @@ function LionSheet() {
           }
         },
       });
+      startingRef.current = false; // the call is up; callRef guards from here
     } catch (err) {
       console.error("[compass] voice call failed", err);
+      startingRef.current = false;
       callRef.current = null;
       setCall({
         status: "error",
@@ -1222,7 +1264,11 @@ function SpokenPages({ text }) {
   const { handleLink } = useLion();
   const pages = useMemo(() => spokenLinks(text), [text]);
   const linkText = pages.map((p) => `[${p.label}](${p.url})`).join(" ");
-  if (!pages.length && !/\b(?:campus|tour|facilit)/i.test(text)) return null;
+  if (
+    !pages.length &&
+    !/\b(?:tour|facilities|look around|walk around)\b/i.test(text)
+  )
+    return null;
   return (
     <>
       {pages.length > 0 && (

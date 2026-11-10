@@ -532,3 +532,9 @@
     animation: none;
   }
 }
+
+/* Knowledge gap list: the question that revealed each gap */
+.gaps__question {
+  margin-top: 0.2rem;
+  font-style: italic;
+}

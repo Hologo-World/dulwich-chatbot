@@ -463,7 +463,12 @@ export default function Compass({
   // Record knowledge gaps once per topic per session
   useEffect(() => {
     if (phase !== "journey") return;
-    const context = { year: yearLabel(ctx.year), shared: selectedLabels(ctx) };
+    const context = {
+      source: "journey",
+      child: childName || label,
+      year: yearLabel(ctx.year),
+      shared: selectedLabels(ctx),
+    };
     const topics = [];
     journey.forEach((s) => {
       if (s.kind === "gap") topics.push(s.topic);
@@ -1442,6 +1447,12 @@ function Media({ media }) {
   return null;
 }
 
+const GAP_SOURCES = {
+  journey: "the journey",
+  chat: "the chat",
+  voice: "a voice call",
+};
+
 function GapDigest({ onClose }) {
   const gaps = readGaps().sort((a, b) => b.count - a.count);
   return (
@@ -1470,9 +1481,18 @@ function GapDigest({ onClose }) {
               <li key={g.topic}>
                 <strong>{g.topic}</strong>
                 <span>
-                  Asked {g.count} time{g.count > 1 ? "s" : ""}, last{" "}
-                  {new Date(g.last).toLocaleString()}
+                  {g.count} time{g.count > 1 ? "s" : ""}, from{" "}
+                  {(g.sources || [g.context?.source || "journey"])
+                    .map((src) => GAP_SOURCES[src] || src)
+                    .join(", ")}
+                  . Last {new Date(g.last).toLocaleString()}
                 </span>
+                {g.context?.question && (
+                  <span className="gaps__question">
+                    Last asked: “{g.context.question}”
+                    {g.context.child ? ` (about ${g.context.child})` : ""}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

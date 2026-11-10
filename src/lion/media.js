@@ -77,9 +77,13 @@ const TOUR_PAGES = new Set(
     ].map(norm),
 );
 
-// Questions or answers about the campus bring up the tour
+// The tour appears when someone wants to SEE the campus, not whenever
+// "campus" is mentioned ("see you on campus soon" shouldn't bring it up)
 const TOUR_WORDS =
-    /\b(campus|facilit\w*|tour|outdoor\w*|playground\w*|grounds|spaces|librar\w*|pool|theatres?|sports? (?:domes?|hall)|visit\w*)\b/i;
+    /\b(?:virtual tour|campus tour|tour (?:of|around) (?:the |our )?(?:campus|school|college)|look around|walk around|show me (?:the |your |around )?(?:campus|school|facilities|spaces)|(?:pictures?|photos?|images?|videos?) of (?:the |your |our )?(?:campus|school|college|facilities|spaces)|show me (?:some )?(?:pictures|photos|images)|what (?:does|do) (?:the )?(?:campus|school|facilities) look like|facilities|outdoor (?:spaces|areas|play)|playgrounds?|swimming pool|sports (?:hall|dome|fields?)|library|libraries|theatres?|classrooms)\b/i;
+
+// Goodbyes never get media underneath
+const GOODBYE = /\b(?:good ?bye|bye for now|see you (?:soon|on campus|then)|take care)\b/i;
 
 // The media to show under one answer
 export function mediaFor({ question = "", answer = "" }) {
@@ -103,7 +107,10 @@ export function mediaFor({ question = "", answer = "" }) {
     ).map((v) => ({ kind: "video", ...v }));
 
     const tour =
-        TOUR_WORDS.test(text) || [...linked].some((l) => TOUR_PAGES.has(l)) ? VIRTUAL_TOUR : null;
+        !GOODBYE.test(answer) &&
+            (TOUR_WORDS.test(text) || [...linked].some((l) => TOUR_PAGES.has(l)))
+            ? VIRTUAL_TOUR
+            : null;
 
     return { images: images.slice(0, 4), videos: videos.slice(0, 2), tour };
 }

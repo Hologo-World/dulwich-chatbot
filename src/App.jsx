@@ -2,7 +2,7 @@ import { useState } from "react";
 import Site from "./site/Site";
 
 // Change this before sharing with your testers
-const TEST_PASSWORD = "akema-beta-2026";
+const TEST_PASSWORD = "compass-dcb-26";
 
 function App() {
   const [unlocked, setUnlocked] = useState(
