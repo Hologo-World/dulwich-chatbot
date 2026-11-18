@@ -401,6 +401,7 @@ export async function startVoiceCall({
     conversationKey,
     context,
     fresh = false, // start a new Akema conversation (used when retries keep failing)
+    languageName = null, // the call's language, e.g. "English" or "中文"
 } = {}) {
     loadAkemaWidget()
     const bot = await waitForChatbot()
@@ -469,8 +470,16 @@ export async function startVoiceCall({
     )
 
     // The Lion's voice
-    room.on(lk.RoomEvent.TrackSubscribed, (track) => {
+    room.on(lk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
         if (track.kind !== lk.Track.Kind.Audio) return
+        const name = publication?.trackName || ''
+        console.info('[compass voice] audio track:', name || '(unnamed)', 'from', participant?.identity)
+        // The agent's "thinking" sound (keyboard typing) comes on its own
+        // background-audio track: don't play it, only the Lion's voice
+        if (/background|ambient|thinking|typing/i.test(name)) {
+            console.info('[compass voice] muted the background sound track:', name)
+            return
+        }
         const el = track.attach()
         el.setAttribute('data-compass-voice', '')
         document.body.appendChild(el)
@@ -552,7 +561,7 @@ export async function startVoiceCall({
     // Switch off for testing with: window.COMPASS_VOICE_CONTEXT = false
     // Sent on every call: the voice rules always, the child's details when known
     if (window.COMPASS_VOICE_CONTEXT !== false) {
-        shareContextWithAgent(lk, room, context).then(
+        shareContextWithAgent(lk, room, context, languageName).then(
             (ok) => onContext?.(ok ? 'shared' : 'failed'),
             () => onContext?.('failed'),
         )
@@ -608,15 +617,21 @@ const VOICE_RULES =
     "say something like \"there's more on the sport page of our website\". " +
     "Keep your answers to two or three short sentences, and don't read out lists. " +
     "Photos and the campus tour appear in the chat on my screen, so you can " +
-    "mention them."
+    "mention them. " +
+    "Please never end the call yourself, even if I say no thank you, thanks or " +
+    "goodbye. Reply warmly and let me know I can end the call whenever I like; " +
+    "I'll hang up with the End call button when I'm finished."
 
-function voiceBriefing(context) {
+function voiceBriefing(context, languageName) {
+    const lang = languageName
+        ? ` This call is in ${languageName}: please speak only ${languageName}, even if I ask for another language. If I do, tell me to choose it with the language button on the page.`
+        : ''
     return context
-        ? `Here is what I've already shared on the journey page: ${context} Please use this and don't ask me for it again. ${VOICE_RULES}`
-        : VOICE_RULES
+        ? `Here is what I've already shared on the journey page: ${context} Please use this and don't ask me for it again. ${VOICE_RULES}${lang}`
+        : `${VOICE_RULES}${lang}`
 }
 
-async function shareContextWithAgent(lk, room, context) {
+async function shareContextWithAgent(lk, room, context, languageName) {
     // 1. The agent has joined (up to 15 s)
     const agent = await waitFor(() => findAgent(lk, room), 25000)
     if (agent) console.info('[compass voice] agent found:', agent.identity, 'after', elapsed())
@@ -625,14 +640,18 @@ async function shareContextWithAgent(lk, room, context) {
         return false
     }
 
-    // 2. It has finished speaking its greeting and is listening (up to 12 s)
-    const listening = await waitFor(
-        () => agent.attributes?.['lk.agent.state'] === 'listening',
-        12000,
-    )
+    // 2. Let it finish its greeting. The agent briefly reports "listening" as
+    //    it joins, BEFORE greeting, and anything sent then interrupts the
+    //    greeting mid-sentence. So wait for it to start speaking (up to 8 s),
+    //    then to finish and go back to listening (up to 20 s).
+    const state = () => agent.attributes?.['lk.agent.state']
+    const greeted = await waitFor(() => state() === 'speaking', 8000)
+    const listening = await waitFor(() => state() === 'listening', greeted ? 20000 : 4000)
+    await new Promise((r) => setTimeout(r, 400)) // a breath after the greeting
     console.info(
         `[compass voice] agent ready after ${elapsed()}, state:`,
-        agent.attributes?.['lk.agent.state'] ?? 'unknown',
+        state() ?? 'unknown',
+        greeted ? '(after its greeting)' : '(no greeting heard)',
         listening ? '' : '(timed out waiting for "listening")',
     )
 
@@ -644,7 +663,7 @@ async function shareContextWithAgent(lk, room, context) {
     }
     if (typeof room.localParticipant.sendText !== 'function') return false
     await room.localParticipant.sendText(
-        voiceBriefing(context),
+        voiceBriefing(context, languageName),
         { topic: 'lk.chat', destinationIdentities: [agent.identity] },
     )
     console.info('[compass voice] briefing sent to', agent.identity, 'after', elapsed())

@@ -61,7 +61,9 @@ export function findGapTopics(text = '') {
                 .replace(/[,;:]\s*(?:but|so|and)\b.*$/i, '') // drop what follows a comma + but/so/and
                 .replace(/\s+/g, ' ')
                 .trim()
-            if (topic.length >= 3 && !topics.some((t) => t.toLowerCase() === topic.toLowerCase())) {
+            // "about that" / "about this" say nothing useful about what's missing
+            const vague = /^(?:that|this|it|those|these|them|any of that|that yet)$/i.test(topic)
+            if (!vague && topic.length >= 3 && !topics.some((t) => t.toLowerCase() === topic.toLowerCase())) {
                 topics.push(topic)
             }
         }
