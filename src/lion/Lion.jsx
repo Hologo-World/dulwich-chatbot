@@ -20,6 +20,7 @@ import {
 import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
 import { findGapTopics, logGap } from "../compass/gaps";
 import { cleanAnswer, mediaFor, spokenLinks } from "./media";
+import { startOpenAIVoiceCall } from "../../voice/openaiVoice";
 import "./LionChat.css";
 
 // ─────────────────────────────────────────────────────────────
@@ -29,6 +30,14 @@ import "./LionChat.css";
 //   LionAnswerCard   – renders one answer (pending / done / error)
 // The Akema bubble stays a separate, optional full chat.
 // ─────────────────────────────────────────────────────────────
+
+// Which service runs voice calls: "openai" (gpt-realtime-2) or "akema".
+// Set VITE_VOICE_PROVIDER in .env.local / Vercel. Text chat always uses Akema.
+const VOICE_PROVIDER = (
+  import.meta.env.VITE_VOICE_PROVIDER || "akema"
+).toLowerCase();
+const USE_OPENAI_VOICE = VOICE_PROVIDER === "openai";
+const startCallWith = USE_OPENAI_VOICE ? startOpenAIVoiceCall : startVoiceCall;
 
 const LionContext = createContext(null);
 export const useLion = () => useContext(LionContext);
@@ -184,7 +193,9 @@ export function LionProvider({ children, onLink, onOpen }) {
     // and the question don't fit together, send the question on its own
     // (the details stay "unsent", so they go with the next question that fits)
     const withContext =
-      context && context !== sent.current[key] ? `${context} ${question}` : null;
+      context && context !== sent.current[key]
+        ? `${context} ${question}`
+        : null;
     const contextFits = withContext && withContext.length <= 440;
     const base = contextFits ? withContext : question;
     // Outside English, ask for answers in the chosen language
@@ -404,14 +415,20 @@ export function LionAnswerCard({ state, inSheet = false }) {
   if (!state || state.status === "idle") return null;
 
   return (
-    <div className="lion-answer" aria-live="polite" aria-busy={state.status === "pending"}>
+    <div
+      className="lion-answer"
+      aria-live="polite"
+      aria-busy={state.status === "pending"}
+    >
       <p className="lion-answer__head">
         <span aria-hidden="true">🦁</span> The Lion
       </p>
 
       {state.status === "pending" && (
         <div className="lion-answer__pending">
-          <span className="sr-only">Looking through verified DCB information</span>
+          <span className="sr-only">
+            Looking through verified DCB information
+          </span>
           <i />
           <i />
           <i />
@@ -421,7 +438,10 @@ export function LionAnswerCard({ state, inSheet = false }) {
       {state.status === "done" && (
         <>
           <Markdown
-            text={cleanAnswer({ question: state.question, answer: state.answer })}
+            text={cleanAnswer({
+              question: state.question,
+              answer: state.answer,
+            })}
             onLink={handleLink}
           />
           <AnswerMedia question={state.question} answer={state.answer} />
@@ -433,7 +453,9 @@ export function LionAnswerCard({ state, inSheet = false }) {
         </>
       )}
 
-      {state.status === "error" && <p className="lion-answer__error">{state.answer}</p>}
+      {state.status === "error" && (
+        <p className="lion-answer__error">{state.answer}</p>
+      )}
     </div>
   );
 }
@@ -475,10 +497,12 @@ function LionSheet() {
   useEffect(() => {
     if (!sheetOpen) return;
     let alive = true;
-    voiceAvailable().then((ok) => {
+    // OpenAI voice is always available (it speaks English and Mandarin);
+    // Akema voice depends on its settings for the language
+    (USE_OPENAI_VOICE ? Promise.resolve(true) : voiceAvailable()).then((ok) => {
       if (!alive) return;
       setVoiceOk(ok);
-      if (ok) preloadVoice(); // ready before the mic is pressed
+      if (ok && !USE_OPENAI_VOICE) preloadVoice(); // ready before the mic is pressed
     });
     return () => {
       alive = false;
@@ -506,11 +530,12 @@ function LionSheet() {
       muted: false,
     });
     try {
-      callRef.current = await startVoiceCall({
+      callRef.current = await startCallWith({
         conversationKey: callKey,
         context,
         languageName:
-          languages.options.find((o) => o.tag === languages.current)?.name || null,
+          languages.options.find((o) => o.tag === languages.current)?.name ||
+          null,
         fresh,
         onAudioBlocked: (blocked) =>
           setCall((c) => (c ? { ...c, audioBlocked: blocked } : c)),
@@ -524,7 +549,10 @@ function LionSheet() {
                 ? `Shared ${contextLabel || "your child"}’s details with the Lion`
                 : `Couldn’t share ${contextLabel || "your child"}’s details with the Lion`,
           };
-          linesRef.current = [note, ...linesRef.current.filter((l) => l.id !== note.id)];
+          linesRef.current = [
+            note,
+            ...linesRef.current.filter((l) => l.id !== note.id),
+          ];
           setCall((c) => (c ? { ...c, lines: linesRef.current } : c));
         },
         onStatus: (status) => setCall((c) => (c ? { ...c, status } : c)),
@@ -542,7 +570,9 @@ function LionSheet() {
           if (seg.final && seg.role === "user") tellJourney(seg.text, callKey);
           // What the Lion says it doesn't know goes on the gap list
           if (seg.final && seg.role === "assistant") {
-            const asked = [...linesRef.current].reverse().find((l) => l.role === "user");
+            const asked = [...linesRef.current]
+              .reverse()
+              .find((l) => l.role === "user");
             findGapTopics(seg.text).forEach((topic) =>
               logGap(topic, {
                 source: "voice",
@@ -592,7 +622,11 @@ function LionSheet() {
           );
           if (lines.length) {
             if (byService) {
-              lines.push({ id: "ended-note", role: "note", text: "The Lion ended the call" });
+              lines.push({
+                id: "ended-note",
+                role: "note",
+                text: "The Lion ended the call",
+              });
             }
             addEntry({ kind: "voice", source: "a voice call", lines }, callKey);
           }
@@ -626,7 +660,9 @@ function LionSheet() {
   };
 
   // If the Lion stays silent for 15 s after joining, offer to reconnect
-  const lionSpoke = !!call?.lines?.some((l) => l.role === "assistant" && l.text.trim());
+  const lionSpoke = !!call?.lines?.some(
+    (l) => l.role === "assistant" && l.text.trim(),
+  );
   useEffect(() => {
     if (!call || lionSpoke || call.stalled) return;
     if (!["listening", "speaking", "thinking"].includes(call.status)) return;
@@ -660,22 +696,28 @@ function LionSheet() {
   const notChinese = !languages.current.startsWith("zh");
   const chineseInCaptions =
     notChinese &&
-    !!call?.lines?.some((l) => l.role === "assistant" && /\p{Script=Han}/u.test(l.text));
+    !!call?.lines?.some(
+      (l) => l.role === "assistant" && /\p{Script=Han}/u.test(l.text),
+    );
   // The parent asking for Chinese out loud ("can we talk in Chinese?", "中文")
   const askedForChinese =
     notChinese &&
     !!call?.lines?.some(
       (l) =>
         l.role === "user" &&
-        /\b(?:chinese|mandarin|putonghua)\b|中文|普通话|汉语|國語|国语/i.test(l.text),
+        /\b(?:chinese|mandarin|putonghua)\b|中文|普通话|汉语|國語|国语/i.test(
+          l.text,
+        ),
     );
   const chineseHint =
-    chineseInCaptions || askedForChinese
+    !USE_OPENAI_VOICE && (chineseInCaptions || askedForChinese)
       ? {
-        name: chineseOption?.name || "中文",
-        asked: askedForChinese && !chineseInCaptions,
-        onSwitch: chineseOption ? () => changeLanguage(chineseOption.tag) : null,
-      }
+          name: chineseOption?.name || "中文",
+          asked: askedForChinese && !chineseInCaptions,
+          onSwitch: chineseOption
+            ? () => changeLanguage(chineseOption.tag)
+            : null,
+        }
       : null;
 
   // A call can't change language mid-way: restart it in the new language
@@ -687,7 +729,8 @@ function LionSheet() {
     console.info("[compass voice] language changed: restarting the call");
     // Give the language switch a moment to reach Akema first
     const name =
-      languages.options.find((o) => o.tag === languages.current)?.name || languages.current;
+      languages.options.find((o) => o.tag === languages.current)?.name ||
+      languages.current;
     const t = setTimeout(() => reconnect(`Call restarted in ${name}`), 800);
     return () => clearTimeout(t);
   }, [languages.current]);
@@ -749,7 +792,11 @@ function LionSheet() {
     inputRef.current?.focus({ preventScroll: true });
     const onKey = (e) => {
       // A card drawer opened from an answer closes first
-      if (e.key === "Escape" && !document.querySelector(".drawer-backdrop, .lion-viewer")) closeSheet();
+      if (
+        e.key === "Escape" &&
+        !document.querySelector(".drawer-backdrop, .lion-viewer")
+      )
+        closeSheet();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -780,7 +827,9 @@ function LionSheet() {
         aria-label="Open the chat with the Lion"
         tabIndex={sheetOpen ? -1 : 0}
       >
-        <span className="lion-tab__icon" aria-hidden="true">🦁</span>
+        <span className="lion-tab__icon" aria-hidden="true">
+          🦁
+        </span>
         <span className="lion-tab__text">Ask the Lion</span>
       </button>
 
@@ -792,13 +841,19 @@ function LionSheet() {
         aria-hidden={!sheetOpen}
       >
         <header className="lion-chat__bar">
-          <span className="lion-chat__avatar" aria-hidden="true">🦁</span>
+          <span className="lion-chat__avatar" aria-hidden="true">
+            🦁
+          </span>
           <div className="lion-chat__who">
             <strong>The Lion</strong>
             <span>Answers from verified DCB information</span>
           </div>
           {familyList.length > 1 ? (
-            <div className="lion-chat__children" role="tablist" aria-label="Whose chat">
+            <div
+              className="lion-chat__children"
+              role="tablist"
+              aria-label="Whose chat"
+            >
               {familyList.map((c) => (
                 <button
                   key={c.id}
@@ -822,14 +877,21 @@ function LionSheet() {
           <div className="lion-chat__lang">
             <LanguagePicker compact />
           </div>
-          <button type="button" className="lion-chat__hide" onClick={closeSheet}>
+          <button
+            type="button"
+            className="lion-chat__hide"
+            onClick={closeSheet}
+          >
             Back to the journey
             <span aria-hidden="true">›</span>
           </button>
         </header>
 
         {memory.length > 0 && (
-          <div className="lion-chat__memory" aria-label="What the Lion remembers">
+          <div
+            className="lion-chat__memory"
+            aria-label="What the Lion remembers"
+          >
             <span>What I know about {contextLabel || "your child"}</span>
             <ul>
               {memory.map((m) => (
@@ -843,7 +905,9 @@ function LionSheet() {
           <div className="lion-chat__column" ref={columnRef}>
             {thread.length === 0 && !call ? (
               <div className="lion-chat__empty">
-                <span className="lion-chat__hello" aria-hidden="true">🦁</span>
+                <span className="lion-chat__hello" aria-hidden="true">
+                  🦁
+                </span>
                 <h2>How can I help you explore DCB?</h2>
                 <p>
                   Ask about learning, activities, admissions or everyday life at
@@ -873,7 +937,9 @@ function LionSheet() {
                   <VoiceTranscript key={m.id} lines={m.lines} />
                 ) : (
                   <div key={m.id} className="lion-turn2">
-                    {m.source && <p className="lion-msg__source">Asked from {m.source}</p>}
+                    {m.source && (
+                      <p className="lion-msg__source">Asked from {m.source}</p>
+                    )}
                     <div className="lion-msg lion-msg--you">
                       <p>{m.question}</p>
                     </div>
@@ -882,7 +948,9 @@ function LionSheet() {
                       aria-live="polite"
                       aria-busy={m.status === "pending"}
                     >
-                      <span className="lion-msg__avatar" aria-hidden="true">🦁</span>
+                      <span className="lion-msg__avatar" aria-hidden="true">
+                        🦁
+                      </span>
                       <div className="lion-msg__body">
                         {m.status === "pending" && (
                           <div className="lion-answer__pending">
@@ -897,10 +965,16 @@ function LionSheet() {
                         {m.status === "done" && (
                           <>
                             <Markdown
-                              text={cleanAnswer({ question: m.question, answer: m.answer })}
+                              text={cleanAnswer({
+                                question: m.question,
+                                answer: m.answer,
+                              })}
                               onLink={handleLink}
                             />
-                            <AnswerMedia question={m.question} answer={m.answer} />
+                            <AnswerMedia
+                              question={m.question}
+                              answer={m.answer}
+                            />
                           </>
                         )}
                         {m.status === "error" && (
@@ -941,7 +1015,11 @@ function LionSheet() {
                   resize(e.target);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     submit();
                   }
@@ -977,7 +1055,12 @@ function LionSheet() {
       </section>
 
       {call && !sheetOpen && (
-        <MiniCall call={call} onOpen={openSheet} onMute={toggleMute} onEnd={endCall} />
+        <MiniCall
+          call={call}
+          onOpen={openSheet}
+          onMute={toggleMute}
+          onEnd={endCall}
+        />
       )}
     </>
   );
@@ -986,15 +1069,39 @@ function LionSheet() {
 // ── Photos, videos and the campus tour, inside Compass ──────
 function AnswerMedia({ question, answer }) {
   const { openViewer } = useLion();
-  const { images, videos, tour } = useMemo(
+  const { images, videos, tour, meeting } = useMemo(
     () => mediaFor({ question, answer }),
     [question, answer],
   );
-  if (!images.length && !videos.length && !tour) return null;
+  if (!images.length && !videos.length && !tour && !meeting) return null;
 
   return (
     <div className="answer-media">
-      {images.length > 0 && <p className="answer-media__label-top">Photos from DCB</p>}
+      {meeting && (
+        <div className="meet-card">
+          <span className="meet-card__icon" aria-hidden="true">
+            📅
+          </span>
+          <span className="meet-card__text">
+            <strong>Video call with DCB Admissions</strong>
+            <small>
+              {meeting.when ? `${meeting.when}. ` : ""}A calendar invitation has
+              been sent to your email.
+            </small>
+          </span>
+          <a
+            className="meet-card__join"
+            href={meeting.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Join Google Meet
+          </a>
+        </div>
+      )}
+      {images.length > 0 && (
+        <p className="answer-media__label-top">Photos from DCB</p>
+      )}
       {images.length > 0 && (
         <div className="answer-media__strip">
           {images.map((i) => (
@@ -1021,7 +1128,9 @@ function AnswerMedia({ question, answer }) {
         >
           <span className="answer-media__thumb">
             {v.poster && <img src={v.poster} alt="" loading="lazy" />}
-            <span className="answer-media__play" aria-hidden="true">▶</span>
+            <span className="answer-media__play" aria-hidden="true">
+              ▶
+            </span>
           </span>
           <span className="answer-media__label">
             <strong>{v.title}</strong>
@@ -1038,7 +1147,9 @@ function AnswerMedia({ question, answer }) {
         >
           <span className="answer-media__thumb">
             <img src={tour.thumb} alt="" loading="lazy" />
-            <span className="answer-media__play" aria-hidden="true">360°</span>
+            <span className="answer-media__play" aria-hidden="true">
+              360°
+            </span>
           </span>
           <span className="answer-media__label">
             <strong>Take the virtual campus tour</strong>
@@ -1092,7 +1203,13 @@ function MediaViewer() {
           {v.kind === "image" && <img src={v.url} alt={v.alt || ""} />}
           {v.kind === "video" &&
             (v.type === "mp4" ? (
-              <video src={v.url} poster={v.poster} controls autoPlay playsInline />
+              <video
+                src={v.url}
+                poster={v.poster}
+                controls
+                autoPlay
+                playsInline
+              />
             ) : (
               <iframe
                 src={v.url}
@@ -1114,7 +1231,9 @@ function MediaViewer() {
         <footer className="lion-viewer__foot">
           {v.kind === "tour" ? (
             <>
-              <span>If the tour doesn’t load here, it can open in a new tab.</span>
+              <span>
+                If the tour doesn’t load here, it can open in a new tab.
+              </span>
               <a href={v.url} target="_blank" rel="noreferrer">
                 Open the tour in a new tab
               </a>
@@ -1143,10 +1262,47 @@ function MediaViewer() {
 // "um") rather than something the parent said. Any word with meaning on its
 // own ("Music", "Yes", "Swimming") is kept.
 const STRAY_WORDS = new Set([
-  "a", "an", "the", "from", "to", "of", "in", "on", "at", "for", "with", "by",
-  "and", "or", "but", "so", "as", "is", "it", "its", "that", "this", "then",
-  "um", "uh", "er", "erm", "hm", "hmm", "mm", "ah", "oh", "eh", "huh",
-  "you", "i", "we", "be", "do", "if", "up",
+  "a",
+  "an",
+  "the",
+  "from",
+  "to",
+  "of",
+  "in",
+  "on",
+  "at",
+  "for",
+  "with",
+  "by",
+  "and",
+  "or",
+  "but",
+  "so",
+  "as",
+  "is",
+  "it",
+  "its",
+  "that",
+  "this",
+  "then",
+  "um",
+  "uh",
+  "er",
+  "erm",
+  "hm",
+  "hmm",
+  "mm",
+  "ah",
+  "oh",
+  "eh",
+  "huh",
+  "you",
+  "i",
+  "we",
+  "be",
+  "do",
+  "if",
+  "up",
 ]);
 function isStrayWord(text = "") {
   const words = String(text)
@@ -1164,7 +1320,10 @@ function isStrayWord(text = "") {
 function cleanSpoken(text = "") {
   return String(text)
     .replace(/\bcall\s*:\s*\w+\s*(?:\{[^}]*\}|\([^)]*\))?/gi, "")
-    .replace(/\b(?:end_call|hang_up|transfer_call)\s*(?:\{[^}]*\}|\([^)]*\))/gi, "")
+    .replace(
+      /\b(?:end_call|hang_up|transfer_call)\s*(?:\{[^}]*\}|\([^)]*\))/gi,
+      "",
+    )
     .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
@@ -1175,12 +1334,17 @@ function MiniCall({ call, onOpen, onMute, onEnd }) {
   return (
     <div className="mini-call" role="region" aria-label="Call with the Lion">
       <button type="button" className="mini-call__open" onClick={onOpen}>
-        <span className={`mini-call__orb lion-voice__orb--${state}`} aria-hidden="true">
+        <span
+          className={`mini-call__orb lion-voice__orb--${state}`}
+          aria-hidden="true"
+        >
           🦁
         </span>
         <span className="mini-call__text">
           <strong>On a call with the Lion</strong>
-          <small>{call.muted ? "Microphone off" : VOICE_STATUS[state] || "In a call"}</small>
+          <small>
+            {call.muted ? "Microphone off" : VOICE_STATUS[state] || "In a call"}
+          </small>
         </span>
       </button>
       {call.status !== "error" && (
@@ -1193,7 +1357,11 @@ function MiniCall({ call, onOpen, onMute, onEnd }) {
           {call.muted ? "Unmute" : "Mute"}
         </button>
       )}
-      <button type="button" className="mini-call__btn mini-call__btn--end" onClick={onEnd}>
+      <button
+        type="button"
+        className="mini-call__btn mini-call__btn--end"
+        onClick={onEnd}
+      >
         End
       </button>
     </div>
@@ -1207,7 +1375,9 @@ export function LanguagePicker({ compact = false }) {
   const hasChinese = languages.options.some((o) => o.tag.startsWith("zh"));
   return (
     <label className={`lang-picker${compact ? " lang-picker--compact" : ""}`}>
-      <span className="lang-picker__icon" aria-hidden="true">🌐</span>
+      <span className="lang-picker__icon" aria-hidden="true">
+        🌐
+      </span>
       <span className="sr-only">Language</span>
       <select
         value={languages.current}
@@ -1240,7 +1410,10 @@ const VOICE_ERRORS = {
     "Your microphone is being used by another app, such as a video call. Close it, then try again.",
   "lines-busy":
     "All of the Lion’s voice lines are busy right now. Please try again in a few minutes, or keep typing.",
-  default: "The call couldn’t start just now. Try again in a moment, or keep typing.",
+  service:
+    "The voice service couldn’t be reached just now. Try again in a moment, or keep typing.",
+  default:
+    "The call couldn’t start just now. Try again in a moment, or keep typing.",
 };
 
 const VOICE_STATUS = {
@@ -1255,8 +1428,17 @@ const VOICE_STATUS = {
 
 function MicIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="9" y="3" width="6" height="11" rx="3" />
       <path d="M5 11a7 7 0 0 0 14 0" />
       <path d="M12 18v3" />
@@ -1313,7 +1495,11 @@ function SpokenPages({ text }) {
   const { handleLink } = useLion();
   const pages = useMemo(() => spokenLinks(text), [text]);
   const linkText = pages.map((p) => `[${p.label}](${p.url})`).join(" ");
-  if (!pages.length && !/\b(?:tour|facilities|look around|walk around)\b/i.test(text)) return null;
+  if (
+    !pages.length &&
+    !/\b(?:tour|facilities|look around|walk around)\b/i.test(text)
+  )
+    return null;
   return (
     <>
       {pages.length > 0 && (
@@ -1331,7 +1517,15 @@ function SpokenPages({ text }) {
   );
 }
 
-function VoiceBar({ call, onMute, onEnd, onRetry, onEnableAudio, onReconnect, langHint }) {
+function VoiceBar({
+  call,
+  onMute,
+  onEnd,
+  onRetry,
+  onEnableAudio,
+  onReconnect,
+  langHint,
+}) {
   if (call.status === "error") {
     return (
       <div className="lion-voice" role="status">
@@ -1340,7 +1534,11 @@ function VoiceBar({ call, onMute, onEnd, onRetry, onEnableAudio, onReconnect, la
           <button type="button" className="lion-voice__btn" onClick={onRetry}>
             Try again
           </button>
-          <button type="button" className="lion-voice__btn lion-voice__btn--end" onClick={onEnd}>
+          <button
+            type="button"
+            className="lion-voice__btn lion-voice__btn--end"
+            onClick={onEnd}
+          >
             Back to typing
           </button>
         </div>
@@ -1350,14 +1548,21 @@ function VoiceBar({ call, onMute, onEnd, onRetry, onEnableAudio, onReconnect, la
   const state = VOICE_STATUS[call.status] ? call.status : "listening";
   return (
     <div className="lion-voice">
-      <span className={`lion-voice__orb lion-voice__orb--${state}`} aria-hidden="true">
+      <span
+        className={`lion-voice__orb lion-voice__orb--${state}`}
+        aria-hidden="true"
+      >
         🦁
       </span>
       <p className="lion-voice__status" role="status" aria-live="polite">
         {call.muted ? "Microphone off" : VOICE_STATUS[state]}
       </p>
       {langHint?.asked && langHint.onSwitch && (
-        <button type="button" className="lion-voice__hint-btn" onClick={langHint.onSwitch}>
+        <button
+          type="button"
+          className="lion-voice__hint-btn"
+          onClick={langHint.onSwitch}
+        >
           Switch the call to {langHint.name}
         </button>
       )}
@@ -1367,7 +1572,11 @@ function VoiceBar({ call, onMute, onEnd, onRetry, onEnableAudio, onReconnect, la
             ? `This call is in English.`
             : `The Lion’s voice in this call can’t speak ${langHint.name}.`}{" "}
           {langHint.onSwitch ? (
-            <button type="button" className="lion-voice__link" onClick={langHint.onSwitch}>
+            <button
+              type="button"
+              className="lion-voice__link"
+              onClick={langHint.onSwitch}
+            >
               Switch the call to {langHint.name}
             </button>
           ) : (
@@ -1376,14 +1585,22 @@ function VoiceBar({ call, onMute, onEnd, onRetry, onEnableAudio, onReconnect, la
         </p>
       )}
       {call.audioBlocked && (
-        <button type="button" className="lion-voice__hint-btn" onClick={onEnableAudio}>
+        <button
+          type="button"
+          className="lion-voice__hint-btn"
+          onClick={onEnableAudio}
+        >
           🔊 Tap to hear the Lion
         </button>
       )}
       {call.stalled && !call.audioBlocked && (
         <p className="lion-voice__hint">
           The Lion hasn’t said anything yet. Try saying hello, or{" "}
-          <button type="button" className="lion-voice__link" onClick={onReconnect}>
+          <button
+            type="button"
+            className="lion-voice__link"
+            onClick={onReconnect}
+          >
             reconnect
           </button>
           .
@@ -1395,11 +1612,17 @@ function VoiceBar({ call, onMute, onEnd, onRetry, onEnableAudio, onReconnect, la
           className={`lion-voice__btn${call.muted ? " lion-voice__btn--on" : ""}`}
           onClick={onMute}
           aria-pressed={call.muted}
-          disabled={["connecting", "joining", "reconnecting"].includes(call.status)}
+          disabled={["connecting", "joining", "reconnecting"].includes(
+            call.status,
+          )}
         >
           {call.muted ? "Unmute" : "Mute"}
         </button>
-        <button type="button" className="lion-voice__btn lion-voice__btn--end" onClick={onEnd}>
+        <button
+          type="button"
+          className="lion-voice__btn lion-voice__btn--end"
+          onClick={onEnd}
+        >
           End call
         </button>
       </div>
@@ -1424,7 +1647,8 @@ function LionLink({ href, onLink, children }) {
 }
 
 function renderInline(text, onLink, keyPrefix) {
-  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s)<]+)/g;
+  const re =
+    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s)<]+)/g;
   const out = [];
   let last = 0;
   let n = 0;
@@ -1433,12 +1657,20 @@ function renderInline(text, onLink, keyPrefix) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const key = `${keyPrefix}-${n++}`;
     if (m[1]) {
-      out.push(<LionLink key={key} href={m[2]} onLink={onLink}>{m[1]}</LionLink>);
+      out.push(
+        <LionLink key={key} href={m[2]} onLink={onLink}>
+          {m[1]}
+        </LionLink>,
+      );
     } else if (m[3]) {
       out.push(<strong key={key}>{m[3]}</strong>);
     } else {
       const url = m[4].replace(/[.,;:!?]+$/, "");
-      out.push(<LionLink key={key} href={url} onLink={onLink}>{url}</LionLink>);
+      out.push(
+        <LionLink key={key} href={url} onLink={onLink}>
+          {url}
+        </LionLink>,
+      );
       if (url.length < m[4].length) out.push(m[4].slice(url.length));
     }
     last = re.lastIndex;

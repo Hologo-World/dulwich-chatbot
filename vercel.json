@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/realtime-session.js": { "includeFiles": "voice/**" },
+    "api/dcb-search.js": { "includeFiles": "{voice/**,knowledge/**}" }
+  }
+}

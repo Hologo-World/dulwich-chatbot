@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build:knowledge": "node scripts/build-knowledge.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
+    
   },
   "dependencies": {
+    "googleapis": "^190.0.0",
+    "luxon": "^3.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
