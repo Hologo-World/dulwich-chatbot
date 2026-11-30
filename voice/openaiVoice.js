@@ -70,6 +70,16 @@ async function runTool(name, args) {
       );
       return data;
     }
+    if (name === "show_photos") {
+      const r = await fetch(
+        `/api/dcb-photos?q=${encodeURIComponent(args.query || "")}`,
+      );
+      const data = await r.json();
+      log(
+        `photos "${args.query}" → ${data.photos?.length || 0} photo(s)${data.tour ? " + tour" : ""}`,
+      );
+      return data;
+    }
     if (name === "find_meeting_times") {
       const r = await fetch("/api/meeting-slots");
       return await r.json();
@@ -90,7 +100,6 @@ async function runTool(name, args) {
 }
 
 const TOOL_NOTES = {
-  search_dcb_knowledge: "Checking DCB’s verified information…",
   find_meeting_times: "Looking for free times with Admissions…",
   book_meeting: "Booking the video call…",
 };
@@ -113,6 +122,7 @@ export async function startOpenAIVoiceCall({
 
   // 1. A short-lived key from our server, with persona, context and tools set
   let token;
+  let speed = 1;
   try {
     const r = await fetch("/api/realtime-session", {
       method: "POST",
@@ -129,7 +139,12 @@ export async function startOpenAIVoiceCall({
       );
     }
     token = data.value;
-    log("session key ready after", elapsed(), `(${data.model})`);
+    speed = Number(data.speed) || 1;
+    log(
+      "session key ready after",
+      elapsed(),
+      `(${data.model}, voice ${data.voice}, speed ${speed})`,
+    );
   } catch (err) {
     mic.getTracks().forEach((t) => t.stop());
     throw err.code ? err : voiceError("service", err.message);
@@ -156,6 +171,11 @@ export async function startOpenAIVoiceCall({
   const finish = (reason = "ended") => {
     if (ended) return;
     ended = true;
+    try {
+      captions.clear();
+    } catch {
+      /* not set up yet */
+    }
     window.removeEventListener("pagehide", onPageHide);
     try {
       dc.close();
@@ -186,6 +206,123 @@ export async function startOpenAIVoiceCall({
 
   const send = (event) =>
     dc.readyState === "open" && dc.send(JSON.stringify(event));
+
+  // ── Sources waiting to be shown after the next spoken answer ──
+  const pendingSources = [];
+  const flushSources = () => {
+    if (!pendingSources.length) return;
+    const sources = pendingSources.splice(0, 5);
+    pendingSources.length = 0;
+    onTranscript?.({
+      id: `sources-${Date.now()}`,
+      role: "note",
+      text: "From DCB’s verified information",
+      sources,
+      final: true,
+    });
+  };
+
+  // ── Captions paced to the voice ──
+  // OpenAI sends the words much faster than it speaks them, and WebRTC gives
+  // no word timings. So captions are revealed at the voice's speaking rate,
+  // and that rate is LEARNED: after each answer, Compass compares how long
+  // the audio played with how much text it contained, and adjusts.
+  const captions = (() => {
+    const items = []; // { key, text, done, shown }
+    let playing = false;
+    let timer = null;
+    let rate = 13 * speed; // characters a second; corrected after each answer
+    let playStart = 0;
+    let playKeys = new Set(); // captions spoken during this stretch of audio
+    let playSpoken = 0; // characters of those already finished
+    const show = (it, final = false) => {
+      let cut = final ? it.text.length : Math.floor(it.shown);
+      if (!final && cut < it.text.length) {
+        const space = it.text.lastIndexOf(" ", cut); // end on a whole word
+        cut = space > 0 ? space : 0;
+      }
+      onTranscript?.({
+        id: it.key,
+        role: "assistant",
+        text: it.text.slice(0, cut),
+        ...(final ? { final: true } : {}),
+      });
+    };
+    const finishItem = (it) => {
+      if (playKeys.has(it.key)) {
+        playSpoken += it.text.length;
+        playKeys.delete(it.key);
+      }
+      show(it, true);
+      items.splice(items.indexOf(it), 1);
+      flushSources(); // sources go after the answer they belong to
+    };
+    const tick = () => {
+      const it = items[0];
+      if (!it) return;
+      it.shown = Math.min(it.text.length, it.shown + rate / 10);
+      show(it);
+      if (it.done && it.shown >= it.text.length) finishItem(it);
+    };
+    const start = () => {
+      if (!timer) timer = setInterval(tick, 100);
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+    return {
+      add(key, delta) {
+        let it = items.find((i) => i.key === key);
+        if (!it) items.push((it = { key, text: "", done: false, shown: 0 }));
+        it.text += delta;
+        if (playing) {
+          playKeys.add(key);
+          start();
+        }
+      },
+      done(key, transcript) {
+        const it = items.find((i) => i.key === key);
+        if (!it) return;
+        if (transcript) it.text = transcript;
+        it.done = true;
+        if (!playing) finishItem(it); // no audio playing: show it whole
+      },
+      audioStarted() {
+        playing = true;
+        playStart = performance.now();
+        playKeys = new Set(items.map((it) => it.key));
+        playSpoken = 0;
+        start();
+      },
+      audioStopped(interrupted = false) {
+        playing = false;
+        stop();
+        // Learn the real speaking rate from this stretch of audio
+        const seconds = (performance.now() - playStart) / 1000;
+        const spoken =
+          playSpoken +
+          items
+            .filter((it) => playKeys.has(it.key))
+            .reduce((n, it) => n + it.text.length, 0);
+        if (!interrupted && seconds > 2 && spoken > 30) {
+          const measured = spoken / seconds;
+          rate = Math.min(22, Math.max(7, rate * 0.5 + measured * 0.5));
+          log(
+            `caption pace ${rate.toFixed(1)} characters/s (measured ${measured.toFixed(1)})`,
+          );
+        }
+        // the voice has finished (or was interrupted): show the rest
+        [...items].forEach((it) =>
+          it.done ? finishItem(it) : show(it, false),
+        );
+      },
+      clear() {
+        stop();
+        items.length = 0;
+      },
+    };
+  })();
 
   // ── Events from OpenAI ──
   const partial = new Map(); // item_id → text so far
@@ -228,25 +365,21 @@ export async function startOpenAIVoiceCall({
         break;
       case "output_audio_buffer.started":
         onStatus?.("speaking");
+        captions.audioStarted();
         break;
       case "output_audio_buffer.stopped":
         onStatus?.("listening");
+        captions.audioStopped();
         break;
-      case "response.output_audio_transcript.delta": {
-        const key = `a-${e.item_id}`;
-        const text = (partial.get(key) || "") + (e.delta || "");
-        partial.set(key, text);
-        onTranscript?.({ id: key, role: "assistant", text });
+      case "output_audio_buffer.cleared": // the parent interrupted
+        onStatus?.("listening");
+        captions.audioStopped(true);
         break;
-      }
+      case "response.output_audio_transcript.delta":
+        captions.add(`a-${e.item_id}`, e.delta || "");
+        break;
       case "response.output_audio_transcript.done":
-        partial.delete(`a-${e.item_id}`);
-        onTranscript?.({
-          id: `a-${e.item_id}`,
-          role: "assistant",
-          text: e.transcript || "",
-          final: true,
-        });
+        captions.done(`a-${e.item_id}`, e.transcript || "");
         break;
 
       // Tools: run them, then let the Lion continue with the results
@@ -267,10 +400,47 @@ export async function startOpenAIVoiceCall({
           });
         }
         pendingTools.push(
-          runTool(e.name, args).then((result) => ({
-            call_id: e.call_id,
-            result,
-          })),
+          runTool(e.name, args).then((result) => {
+            // Photos the parent asked to see: on screen straight away
+            if (
+              e.name === "show_photos" &&
+              (result.photos?.length || result.tour)
+            ) {
+              onTranscript?.({
+                id: `photos-${e.call_id}`,
+                role: "note",
+                text: "Photos from DCB",
+                photos: result.photos || [],
+                tour: !!result.tour,
+                final: true,
+              });
+            }
+            // Which DCB pages and documents the answer comes from: shown
+            // once the Lion has finished saying that answer
+            if (e.name === "search_dcb_knowledge") {
+              // Web pages (with links and photos) and documents (by name)
+              const seen = new Set();
+              const sources = (result.results || [])
+                .map((r) => ({
+                  title: r.url ? r.title.replace(/^[^:]+:\s*/, "") : r.title,
+                  url: r.url || null,
+                }))
+                .filter((r) => {
+                  const key = r.url || r.title;
+                  return !seen.has(key) && seen.add(key);
+                });
+              sources.forEach((src) => {
+                if (
+                  !pendingSources.some(
+                    (p) => (p.url || p.title) === (src.url || src.title),
+                  )
+                ) {
+                  pendingSources.push(src);
+                }
+              });
+            }
+            return { call_id: e.call_id, result };
+          }),
         );
         break;
       }

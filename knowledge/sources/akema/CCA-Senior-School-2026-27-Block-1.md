@@ -1,0 +1,75 @@
+# Senior School co-curricular activities (CCAs), 2026-27 Block 1
+
+The co-curricular activities (CCAs) offered to Senior School students at Dulwich College Beijing in Block 1 of the 2026-27 school year, with the days they run.
+
+- Academic - Biology Olympiad Preparation (Senior School CCA, 2026-27 Block 1): Thu
+- Academic - French enrichment (Senior School CCA, 2026-27 Block 1): Tue
+- Academic Chemistry (Senior School CCA, 2026-27 Block 1): Tue
+- Academic Support - Biology intervention CCA - IGCSE Academic (Senior School CCA, 2026-27 Block 1): Thu
+- Academic Support - Business (Senior School CCA, 2026-27 Block 1): Tue
+- Academic Support - Economics (Senior School CCA, 2026-27 Block 1): Tue
+- Academic Support - English Support KS4 + KS5 (Senior School CCA, 2026-27 Block 1): Thu
+- Academic Support - Mathematics IGCSE (Senior School CCA, 2026-27 Block 1): Thu
+- Academic Support - Mathematics KS5 (Senior School CCA, 2026-27 Block 1): Thu
+- Academic Support - Physics (Senior School CCA, 2026-27 Block 1): Tue
+- Academic Support - Psychology (Senior School CCA, 2026-27 Block 1): Tue
+- Academic Support - Spanish (Senior School CCA, 2026-27 Block 1): Tue, Fri
+- Academic Support -KS3 EAL Vocabulary Enrichment (Senior School CCA, 2026-27 Block 1): Wed
+- Academic- Physics Enrichment (Senior School CCA, 2026-27 Block 1): Tue
+- Academics - Competition Mathematicians In Training (CMIT) (Senior School CCA, 2026-27 Block 1): Thu
+- Art & Design - Digital Illustration (Senior School CCA, 2026-27 Block 1): Wed
+- Art & Design - Knitting and crochet for beginners (Senior School CCA, 2026-27 Block 1): Tue
+- Chinese academic support (Senior School CCA, 2026-27 Block 1): Tue
+- Chinese enrichment (Senior School CCA, 2026-27 Block 1): Tue
+- Creative - Music Composition (Senior School CCA, 2026-27 Block 1): Thu
+- Creative - Yearbook Team (Senior School CCA, 2026-27 Block 1): Tue
+- Dance - Frantic Tempo (Senior School CCA, 2026-27 Block 1): Fri
+- Design Technology - Game Development Club (Senior School CCA, 2026-27 Block 1): Fri
+- Environment - Echo-location (Senior School CCA, 2026-27 Block 1): Thu
+- Environment - EnvironLens (Senior School CCA, 2026-27 Block 1): Fri
+- Film Studies - Film Making Club (Senior School CCA, 2026-27 Block 1): Thu
+- Languages - Classica- Latin Language (Senior School CCA, 2026-27 Block 1): Wed
+- Languages - Korean Language Club (Senior School CCA, 2026-27 Block 1): Wed
+- Languages - Sign language scholars (Senior School CCA, 2026-27 Block 1): Tue
+- Music - Flute ensemble (Senior School CCA, 2026-27 Block 1): Fri
+- Music - Theatre Tones (Senior School CCA, 2026-27 Block 1): Thu
+- Other - 3D Printing fro Beginners (Senior School CCA, 2026-27 Block 1): Tue
+- Other - Above the Noise (Senior School CCA, 2026-27 Block 1): Fri
+- Other - CCA checks (Senior School CCA, 2026-27 Block 1): Wed
+- Other - Chess Club (Senior School CCA, 2026-27 Block 1): Tue
+- Other - Craft Club (Senior School CCA, 2026-27 Block 1): Wed
+- Other - Creative Writing and Writing Competitions (Senior School CCA, 2026-27 Block 1): Thu
+- Other - economy society (Senior School CCA, 2026-27 Block 1): Thu
+- Other - Fantasy Finance (Senior School CCA, 2026-27 Block 1): Tue
+- Other - FRC CCA (Student-Led CCAï¼‰ (Senior School CCA, 2026-27 Block 1): Thu
+- Other - Introduction to PE (Senior School CCA, 2026-27 Block 1): Thu
+- Other - KS3 LEGO Robotics Competition (FLL) (Senior School CCA, 2026-27 Block 1): Thu
+- Other - Magic the Gathering (Senior School CCA, 2026-27 Block 1): Tue
+- Other - Media Team (Senior School CCA, 2026-27 Block 1): Tue
+- Other - Model United Nations (related to History, Politics and Geography) (Senior School CCA, 2026-27 Block 1): Fri
+- Other - NEC (national economics Challenge) (Senior School CCA, 2026-27 Block 1): Tue
+- Other - Psychology Club (Senior School CCA, 2026-27 Block 1): Fri
+- Other - Warhammer Club (Senior School CCA, 2026-27 Block 1): Wed
+- Other - WHM (Senior School CCA, 2026-27 Block 1): Tue
+- Others - Craft for a Cause (Senior School CCA, 2026-27 Block 1): Wed
+- Others - Quriosity (Activism) (Senior School CCA, 2026-27 Block 1): Fri
+- Public Speaking - Debate Club (Senior School CCA, 2026-27 Block 1): Tue
+- Public Speaking - Legal Club (Senior School CCA, 2026-27 Block 1): Tue
+- Public Speaking - TEDx public speaking club (Senior School CCA, 2026-27 Block 1): Thu
+- Public Speaking - World Scholar's Cup (Senior School CCA, 2026-27 Block 1): Wed
+- Science - Dungeons and Dragons (Senior School CCA, 2026-27 Block 1): Fri
+- Science - Endangered Biology (Senior School CCA, 2026-27 Block 1): Tue
+- Science - Eureka Science (Senior School CCA, 2026-27 Block 1): Fri
+- Science - Robot Wars (Senior School CCA, 2026-27 Block 1): Wed
+- Science - The E-lites (Senior School CCA, 2026-27 Block 1): Tue
+- Service - Learning, Inspiring, Teaching club (Senior School CCA, 2026-27 Block 1): Wed
+- Service - Universal Accessibility (Senior School CCA, 2026-27 Block 1): Wed
+- Service-The Economics Square (Senior School CCA, 2026-27 Block 1): Tue
+- Sports - U12 and U14 Badminton (Senior School CCA, 2026-27 Block 1): Tue
+- Sports - U12 Boys Football (Senior School CCA, 2026-27 Block 1): Tue
+- Sports - U12 Girls Football (Senior School CCA, 2026-27 Block 1): Tue
+- Sports - U19 basketball Pre Season (Senior School CCA, 2026-27 Block 1): Mon
+- Sports - U19 Boys Volleyball (Senior School CCA, 2026-27 Block 1): Wed
+- Sports - U19 FOBISIA Football training (Senior School CCA, 2026-27 Block 1): Mon
+- Sports - U19 Girls Volleyball (Senior School CCA, 2026-27 Block 1): Wed
+- Sports - U19 Tennis (Senior School CCA, 2026-27 Block 1): Wed

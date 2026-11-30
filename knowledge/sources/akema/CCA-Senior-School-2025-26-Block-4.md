@@ -1,0 +1,46 @@
+# Senior School co-curricular activities (CCAs), 2025-26 Block 4
+
+The co-curricular activities (CCAs) offered to Senior School students at Dulwich College Beijing in Block 4 of the 2025-26 school year, with the days they run.
+
+- Academic - Biology Revision Y10/12 (Senior School CCA, 2025-26 Block 4): Fri
+- Academic - Human Rights Club (Senior School CCA, 2025-26 Block 4): Thu
+- Academic- Competition Mathematicians in Training (CMIT) (Senior School CCA, 2025-26 Block 4): Thu
+- Academic-Battle of the Books (Senior School CCA, 2025-26 Block 4): Fri
+- Academic-Fantasy Finance (Senior School CCA, 2025-26 Block 4): Tue
+- Academic-Psychology Club (Senior School CCA, 2025-26 Block 4): Fri
+- Creative - Yearbook Team (Senior School CCA, 2025-26 Block 4): Tue
+- Creative -Robotics Competition (KS3) (Senior School CCA, 2025-26 Block 4): Thu
+- Creative-Chess Club (Senior School CCA, 2025-26 Block 4): Tue
+- Creative-Dungeons and Dragons (Senior School CCA, 2025-26 Block 4): Fri
+- Creative-Garden Club + (Senior School CCA, 2025-26 Block 4): Wed
+- Creative-Media Team (Senior School CCA, 2025-26 Block 4): Tue
+- Creative-Puzzle Club (Senior School CCA, 2025-26 Block 4): Thu
+- Creativity- Tuesdays Craft Club (Senior School CCA, 2025-26 Block 4): Tue
+- Debate and Public Speaking- The Legal Club (Senior School CCA, 2025-26 Block 4): Tue
+- Design Technology - FRC Helion 7738 Robotics (Senior School CCA, 2025-26 Block 4): Thu
+- F.O.C.U.S (Finance & Economics of the global community) (Senior School CCA, 2025-26 Block 4): Thu
+- Film Studies - Filmmaking Club (Senior School CCA, 2025-26 Block 4): Wed
+- Languages - Chinese Student Press (Senior School CCA, 2025-26 Block 4): Wed
+- Languages - Classica (Senior School CCA, 2025-26 Block 4): Wed
+- Learning, Inspiring, and Teaching club (Senior School CCA, 2025-26 Block 4): Wed
+- Magic the Gathering (Senior School CCA, 2025-26 Block 4): Tue
+- Other - Economics Society (Senior School CCA, 2025-26 Block 4): Thu
+- Other-International History Bee and Bowl (Senior School CCA, 2025-26 Block 4): Wed
+- Performing Arts - Chinese Drama (Senior School CCA, 2025-26 Block 4): Tue
+- Performing Arts-Flute Ensemble (Senior School CCA, 2025-26 Block 4): Fri
+- Robot Wars (Senior School CCA, 2025-26 Block 4): Wed
+- Science - The Curie Quest (Senior School CCA, 2025-26 Block 4): Fri
+- Science - The Eureka Science Project (Senior School CCA, 2025-26 Block 4): Tue
+- Service - Universal Accessibility (Senior School CCA, 2025-26 Block 4): Thu
+- Service - WHM (Senior School CCA, 2025-26 Block 4): Tue
+- Service-Knitting and crochet for beginners (Senior School CCA, 2025-26 Block 4): Tue
+- Service-Ocean Pandas (Senior School CCA, 2025-26 Block 4): Wed
+- Service-The Economics Square (Senior School CCA, 2025-26 Block 4): Tue
+- Sports - Fitness (1 Hour) (Senior School CCA, 2025-26 Block 4): Mon
+- Sports - Preseason Volleyball Boys(3.45-5.45) (Senior School CCA, 2025-26 Block 4): Wed
+- Sports - Preseason Volleyball Girls(3.45-5.45) (Senior School CCA, 2025-26 Block 4): Wed
+- Sports - U14 Touch Rugby (Tues and Thurs) (Senior School CCA, 2025-26 Block 4): Tue
+- Sports - Y7 and 8 Boys Football Training (2 hours) (Senior School CCA, 2025-26 Block 4): Mon
+- Sports - Y7 and 8 Girls Football Training (2 hours) (Senior School CCA, 2025-26 Block 4): Mon
+- Sports - Y7-9 Netball (1 hour) (Senior School CCA, 2025-26 Block 4): Mon
+- WSC Global Round Preparation (Senior School CCA, 2025-26 Block 4): Wed

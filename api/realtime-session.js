@@ -12,6 +12,7 @@
 //   OPENAI_VOICE               default marin (alloy, ash, ballad, coral, echo, sage, shimmer, verse, marin, cedar)
 //   OPENAI_TRANSCRIBE_MODEL    default gpt-realtime-whisper (captions of what the parent says)
 //   OPENAI_REASONING_EFFORT    optional: minimal | low | medium | high (gpt-realtime-2 only)
+//   OPENAI_VOICE_SPEED         default 0.9 (0.25 to 1.5; 1 is OpenAI's normal pace)
 import { readPersona } from "./_knowledge.js";
 import { cors, params } from "./_http.js";
 
@@ -20,6 +21,10 @@ const VOICE = process.env.OPENAI_VOICE || "marin";
 const TRANSCRIBE =
   process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-realtime-whisper";
 const EFFORT = process.env.OPENAI_REASONING_EFFORT || "";
+const SPEED = Math.min(
+  1.5,
+  Math.max(0.25, Number(process.env.OPENAI_VOICE_SPEED || 0.9)),
+);
 
 const TOOLS = [
   {
@@ -34,6 +39,23 @@ const TOOLS = [
           type: "string",
           description:
             'What to look up, in English, e.g. "Year 4 music lessons" or "swimming pool"',
+        },
+      },
+      required: ["query"],
+    },
+  },
+  {
+    type: "function",
+    name: "show_photos",
+    description:
+      "Put DCB photos on the parent's screen. Call this whenever the parent asks to see something (photos, pictures, what it looks like). It returns which photos were found; only say photos are on screen if it found some.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description:
+            'What they want to see, in English, e.g. "3D printers" or "swimming pool"',
         },
       },
       required: ["query"],
@@ -80,8 +102,14 @@ function instructions({ context, languageName }) {
 ## This voice call
 - You are speaking out loud in a live voice call on the Compass journey page. Never read out links, web addresses or formatting. If a page would help, say its name naturally, for example "the Student Leadership page".
 - Before stating any DCB fact, call search_dcb_knowledge and answer only from what it returns. If it returns nothing relevant, say you don't have verified DCB information about that specific thing yet. While it searches, you may say a very short filler such as "Let me check that for you."
+- When the parent asks to see something, call show_photos. If it found photos, say they're on screen and describe briefly what they show. If it found none, say honestly that you don't have photos of that yet, and offer to describe it or arrange a visit. Never claim photos or a tour are on screen unless show_photos says so.
 - Keep answers to two or three short sentences. Don't read out lists.
-- This call is in ${lang}. Speak ${lang}${lang === "English" ? " with a warm, natural British accent" : ""}. If the parent asks for another language you can speak, switch.
+- This call is in ${lang}.${
+    lang === "English"
+      ? " Speak with a natural Southern British English accent (like a friendly London teacher): British vowels and intonation, never American. Use British words and phrasing."
+      : ` Speak ${lang}.`
+  } If the parent asks for another language you can speak, switch.
+- Speak calmly and clearly at an unhurried pace, like a teacher talking with a parent. Pause briefly between sentences. Many parents speak English as an additional language, so use simple, clear words.
 - If the parent wants to talk to a person, offer a video call with Admissions: use find_meeting_times, then book_meeting.
 - Never end the call yourself. If the parent says thank you or goodbye, reply warmly and let them know they can end the call whenever they like.
 - Start the call with one warm sentence of greeting${context ? " that mentions the child by name if you know it, then continue from the details below without asking for them again" : ", then ask about their child"}.
@@ -114,7 +142,7 @@ export default async function handler(req, res) {
         // Waits for the parent to finish their thought, so they aren't cut off mid-sentence
         turn_detection: { type: "semantic_vad", eagerness: "low" },
       },
-      output: { voice: VOICE },
+      output: { voice: VOICE, speed: SPEED },
     },
   };
   if (EFFORT) session.reasoning = { effort: EFFORT };
@@ -141,7 +169,13 @@ export default async function handler(req, res) {
     }
     res
       .status(200)
-      .json({ value: data.value, expires_at: data.expires_at, model: MODEL });
+      .json({
+        value: data.value,
+        expires_at: data.expires_at,
+        model: MODEL,
+        voice: VOICE,
+        speed: SPEED,
+      });
   } catch (err) {
     console.error("[realtime-session]", err);
     res.status(502).json({ error: "Could not reach OpenAI." });

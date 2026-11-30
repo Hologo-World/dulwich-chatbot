@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────
 // DCB knowledge for the voice agent's search_dcb_knowledge tool.
 //
-// Two modes, picked automatically:
-//   1. LOCAL  (fast, preferred): knowledge/dcb-pages.json exists.
-//      Build it with:  npm run build:knowledge
-//   2. LIVE   (fallback): no local file, so the matching DCB pages are
-//      fetched from beijing.dulwich.org at question time and cached.
+// Modes, picked automatically:
+//   1. INDEX (preferred): knowledge/index.json, built from Akema's documents
+//      (knowledge/sources/) and DCB's pages:  npm run build:knowledge
+//   2. LIVE  (fallback): no index, so the matching DCB pages are fetched
+//      from beijing.dulwich.org at question time and cached.
 //
 // The page list comes from voice/persona.md ("Title: https://…" lines),
 // so there's one list of verified pages for the persona and the search.
@@ -15,7 +15,7 @@ import path from "node:path";
 
 const ROOT = process.cwd();
 const PERSONA_FILE = path.join(ROOT, "voice", "persona.md");
-const LOCAL_FILE = path.join(ROOT, "knowledge", "dcb-pages.json");
+const INDEX_FILE = path.join(ROOT, "knowledge", "index.json");
 
 export function readPersona() {
   return fs.readFileSync(PERSONA_FILE, "utf8");
@@ -64,6 +64,48 @@ export function pageText(html) {
     .map((l) => l.replace(/\s+/g, " ").trim())
     .filter((l) => l.length > 25); // menus and buttons are short
   return [...new Set(lines)].join("\n");
+}
+
+// Photos on a page, with their descriptions (logos and icons skipped)
+export function pageImages(html, pageUrl) {
+  const out = [];
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    const src = (tag.match(/\s(?:data-src|src)="([^"]+)"/i) || [])[1];
+    const alt = ((tag.match(/\salt="([^"]*)"/i) || [])[1] || "")
+      .replace(/&[a-z#0-9]+;/gi, (e) => ENTITIES[e] ?? " ")
+      .trim();
+    if (!src || alt.length < 8) continue;
+    if (/\.svg(\?|$)|logo|icon|sprite|placeholder/i.test(src + " " + alt))
+      continue;
+    try {
+      const url = new URL(src, pageUrl).href;
+      if (!out.some((i) => i.url === url)) out.push({ url, alt });
+    } catch {
+      /* not a usable address */
+    }
+  }
+  return out;
+}
+
+// Text and photos of a page
+export async function fetchPageFull(url, timeoutMs = 8000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: {
+        "User-Agent": "CompassPoC/1.0 (DCB knowledge reader)",
+        Accept: "text/html",
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    return { text: pageText(html), images: pageImages(html, url) };
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 export async function fetchPage(url, timeoutMs = 8000) {
@@ -122,7 +164,7 @@ export function terms(query) {
       .match(/[a-z0-9]+/g) || [];
   const out = new Set();
   base
-    .filter((w) => !STOP.has(w))
+    .filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w)))
     .forEach((w) => {
       out.add(w);
       (SYNONYMS[w] || []).forEach((s) => out.add(s));
@@ -154,13 +196,17 @@ export function bestPassage(text, ts, max = 1400) {
   return out.slice(0, max).trim();
 }
 
-// ── Local index ──
-let localCache = null;
-export function localPages() {
-  if (localCache) return localCache;
-  if (!fs.existsSync(LOCAL_FILE)) return null;
-  localCache = JSON.parse(fs.readFileSync(LOCAL_FILE, "utf8")).pages || [];
-  return localCache;
+// ── Local index (re-read when the file changes) ──
+let indexCache = null;
+let indexMtime = 0;
+export function localChunks() {
+  if (!fs.existsSync(INDEX_FILE)) return null;
+  const mtime = fs.statSync(INDEX_FILE).mtimeMs;
+  if (!indexCache || mtime !== indexMtime) {
+    indexCache = JSON.parse(fs.readFileSync(INDEX_FILE, "utf8")).chunks || [];
+    indexMtime = mtime;
+  }
+  return indexCache;
 }
 
 // ── Live cache (per server instance) ──
@@ -171,27 +217,43 @@ export async function searchKnowledge(query, limit = 3) {
   const ts = terms(query);
   if (!ts.length) return { mode: "none", results: [] };
 
-  const local = localPages();
-  if (local) {
-    const ranked = local
-      .map((p) => {
-        const head = `${p.title} ${p.url}`.toLowerCase();
-        const body = p.text.toLowerCase();
-        const score = ts.reduce(
-          (s, t) => s + countIn(head, t) * 6 + Math.min(countIn(body, t), 8),
+  const chunks = localChunks();
+  if (chunks) {
+    const ranked = chunks
+      .map((c) => {
+        const head = `${c.title} ${c.url || ""}`.toLowerCase();
+        const body = c.text.toLowerCase();
+        let score = ts.reduce(
+          (sum, t) =>
+            sum + countIn(head, t) * 4 + Math.min(countIn(body, t), 6),
           0,
         );
-        return { p, score };
+        // passages that mention several of the terms rank higher
+        score *= 1 + ts.filter((t) => body.includes(t)).length / ts.length;
+        return { c, score };
       })
       .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit);
+      .sort((a, b) => b.score - a.score);
+    // drop passages much weaker than the best match
+    const top = ranked[0]?.score || 0;
+    const strong = ranked.filter((r) => r.score >= top * 0.35);
+    // the best passages, at most two from the same document
+    const picked = [];
+    const perDoc = {};
+    for (const { c } of strong) {
+      const doc = c.url || c.title;
+      if ((perDoc[doc] || 0) >= 2) continue;
+      perDoc[doc] = (perDoc[doc] || 0) + 1;
+      picked.push(c);
+      if (picked.length >= limit + 1) break;
+    }
     return {
-      mode: "local",
-      results: ranked.map(({ p }) => ({
-        title: p.title,
-        url: p.url,
-        text: bestPassage(p.text, ts),
+      mode: "index",
+      results: picked.map((c) => ({
+        title: c.title,
+        url: c.url,
+        source: c.source,
+        text: c.text,
       })),
     };
   }
@@ -224,4 +286,50 @@ export async function searchKnowledge(query, limit = 3) {
     }
   }
   return { mode: "live", results };
+}
+
+// ── Photos (knowledge/images.json, built with the index) ──
+const IMAGES_FILE = path.join(ROOT, "knowledge", "images.json");
+let imagesCache = null;
+let imagesMtime = 0;
+function localImages() {
+  if (!fs.existsSync(IMAGES_FILE)) return [];
+  const mtime = fs.statSync(IMAGES_FILE).mtimeMs;
+  if (!imagesCache || mtime !== imagesMtime) {
+    imagesCache = JSON.parse(fs.readFileSync(IMAGES_FILE, "utf8")).images || [];
+    imagesMtime = mtime;
+  }
+  return imagesCache;
+}
+
+// Questions about seeing the campus also get the virtual tour
+const TOUR_WORDS =
+  /\b(?:campus|facilit\w*|tour|grounds|pool|library|libraries|theatres?|classrooms?|outdoor|playgrounds?|sports? (?:hall|dome|fields?)|buildings?)\b/i;
+
+// pageUrl (optional): photos on that DCB page count as relevant too
+export function searchPhotos(query, limit = 4, pageUrl = null) {
+  const ts = terms(query);
+  const ranked = localImages()
+    .map((img) => {
+      const alt = img.alt.toLowerCase();
+      const page = `${img.pageTitle || ""}`.toLowerCase();
+      const onPage = !!pageUrl && img.page === pageUrl;
+      // the description matters most; the page it's on helps a little
+      let score = ts.reduce(
+        (sum, t) => sum + countIn(alt, t) * 3 + Math.min(countIn(page, t), 1),
+        0,
+      );
+      if (onPage) score += 4;
+      return {
+        img,
+        score,
+        relevant: onPage || ts.some((t) => alt.includes(t)),
+      };
+    })
+    .filter((r) => r.score > 0 && r.relevant) // the photo itself must show the topic
+    .sort((a, b) => b.score - a.score);
+  return {
+    photos: ranked.slice(0, limit).map(({ img }) => img),
+    tour: TOUR_WORDS.test(query),
+  };
 }

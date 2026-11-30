@@ -19,7 +19,7 @@ import {
 } from "../compass/akemaBridge";
 import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
 import { findGapTopics, logGap } from "../compass/gaps";
-import { cleanAnswer, mediaFor, spokenLinks } from "./media";
+import { cleanAnswer, mediaFor, spokenLinks, VIRTUAL_TOUR } from "./media";
 import { startOpenAIVoiceCall } from "../../voice/openaiVoice";
 import "./LionChat.css";
 
@@ -618,9 +618,14 @@ function LionSheet() {
           // ended it after talking (e.g. after saying goodbye), that's a
           // normal ending, so just note it.
           const lines = linesRef.current.filter(
-            (l) => l.role !== "note" && l.text.trim(),
+            (l) =>
+              (l.role !== "note" ||
+                l.sources?.length ||
+                l.photos?.length ||
+                l.tour) &&
+              l.text.trim(),
           );
-          if (lines.length) {
+          if (lines.some((l) => l.role !== "note")) {
             if (byService) {
               lines.push({
                 id: "ended-note",
@@ -1464,7 +1469,11 @@ function VoiceTranscript({ lines, live = false }) {
         {live ? "Voice call, live" : "Voice call"}
       </p>
       {lines.map((l) =>
-        l.role === "note" ? (
+        l.role === "note" && (l.photos?.length || l.tour) ? (
+          <VoicePhotos key={l.id} line={l} />
+        ) : l.role === "note" && l.sources?.length ? (
+          <VoiceSources key={l.id} line={l} />
+        ) : l.role === "note" ? (
           <p key={l.id} className="lion-voice-log__note">
             {l.text}
           </p>
@@ -1485,6 +1494,96 @@ function VoiceTranscript({ lines, live = false }) {
             </div>
           </div>
         ),
+      )}
+    </div>
+  );
+}
+
+// The DCB pages the Lion's search read: links, their photos, and the campus
+// tour when the question was about seeing the campus (e.g. the pool)
+function VoiceSources({ line }) {
+  const { handleLink } = useLion();
+  // Web pages are links; documents are listed by name
+  return (
+    <div className="voice-sources">
+      <p className="voice-pages">
+        <span>{line.text}:</span>
+        {line.sources.map((p) =>
+          p.url ? (
+            <LionLink key={p.url} href={p.url} onLink={handleLink}>
+              {p.title}
+            </LionLink>
+          ) : (
+            <span
+              key={p.title}
+              className="voice-pages__doc"
+              title="DCB document"
+            >
+              📄 {p.title}
+            </span>
+          ),
+        )}
+      </p>
+    </div>
+  );
+}
+
+// Photos the parent asked to see (found by the Lion's photo search)
+function VoicePhotos({ line }) {
+  const { openViewer } = useLion();
+  const [broken, setBroken] = useState([]); // photos that failed to load are hidden
+  const photos = (line.photos || []).filter((p) => !broken.includes(p.url));
+  return (
+    <div className="voice-sources answer-media">
+      {photos.length > 0 && (
+        <>
+          <p className="answer-media__label-top">Photos from DCB</p>
+          <div className="answer-media__strip">
+            {photos.map((p) => (
+              <button
+                key={p.url}
+                type="button"
+                className="answer-media__img"
+                onClick={() =>
+                  openViewer({
+                    kind: "image",
+                    url: p.url,
+                    alt: p.alt,
+                    title: p.alt,
+                    page: p.page,
+                  })
+                }
+                aria-label={`View photo: ${p.alt}`}
+              >
+                <img
+                  src={p.url}
+                  alt={p.alt}
+                  loading="lazy"
+                  onError={() => setBroken((b) => [...b, p.url])}
+                />
+                <span>{p.alt}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {line.tour && (
+        <button
+          type="button"
+          className="answer-media__wide"
+          onClick={() => openViewer(VIRTUAL_TOUR)}
+        >
+          <span className="answer-media__thumb">
+            <img src={VIRTUAL_TOUR.thumb} alt="" loading="lazy" />
+            <span className="answer-media__play" aria-hidden="true">
+              360°
+            </span>
+          </span>
+          <span className="answer-media__label">
+            <strong>Take the virtual campus tour</strong>
+            <small>Walk around DCB without leaving this page</small>
+          </span>
+        </button>
       )}
     </div>
   );
@@ -1512,7 +1611,7 @@ function SpokenPages({ text }) {
           ))}
         </p>
       )}
-      <AnswerMedia question={text} answer={linkText} />
+      {!USE_OPENAI_VOICE && <AnswerMedia question={text} answer={linkText} />}
     </>
   );
 }

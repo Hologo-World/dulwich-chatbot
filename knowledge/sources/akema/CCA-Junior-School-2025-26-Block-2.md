@@ -1,0 +1,43 @@
+# Junior School co-curricular activities (CCAs), 2025-26 Block 2
+
+The co-curricular activities (CCAs) offered to Junior School students at Dulwich College Beijing in Block 2 of the 2025-26 school year, with the days they run.
+
+- Animation (Junior School CCA, 2025-26 Block 2): Thu
+- Badminton (Junior School CCA, 2025-26 Block 2): Tue
+- Chess Club (Junior School CCA, 2025-26 Block 2): Thu
+- Chinese drama (Junior School CCA, 2025-26 Block 2): Wed
+- Cooking with Sodexo (Junior School CCA, 2025-26 Block 2): Tue, Thu
+- Creative Chinese Characters Art (Junior School CCA, 2025-26 Block 2): Tue
+- Creative Writing (Junior School CCA, 2025-26 Block 2): Wed
+- Cross Stitch (Junior School CCA, 2025-26 Block 2): Tue
+- DIY Non woven bag (Junior School CCA, 2025-26 Block 2): Wed
+- Dotted art Mandala (Junior School CCA, 2025-26 Block 2): Thu
+- English Debate Club (Junior School CCA, 2025-26 Block 2): Tue
+- Farm Masters (Junior School CCA, 2025-26 Block 2): Tue
+- Friendship Bracelets (Junior School CCA, 2025-26 Block 2): Thu
+- Game Design CCA (Junior School CCA, 2025-26 Block 2): Wed
+- Helion Rising (Junior School CCA, 2025-26 Block 2): Tue
+- Junior Science Club (Junior School CCA, 2025-26 Block 2): Wed
+- Knitting (Junior School CCA, 2025-26 Block 2): Tue
+- Micro:bit and game development - Coding Club (Junior School CCA, 2025-26 Block 2): Thu
+- Mini Volleyball (Junior School CCA, 2025-26 Block 2): Thu
+- Nature Explorers (Junior School CCA, 2025-26 Block 2): Wed
+- Origami (Junior School CCA, 2025-26 Block 2): Tue
+- Poemthread: Wear your words (T-shirt design) (Junior School CCA, 2025-26 Block 2): Wed
+- Puzzles and Board games (Junior School CCA, 2025-26 Block 2): Wed
+- Scratch Coding (Junior School CCA, 2025-26 Block 2): Wed
+- Shibori Tie-Dye (Junior School CCA, 2025-26 Block 2): Wed
+- Sketch Club (Junior School CCA, 2025-26 Block 2): Thu
+- Sneaker Club (Junior School CCA, 2025-26 Block 2): Wed
+- Sustainable Fashion Design Club (Junior School CCA, 2025-26 Block 2): Tue
+- Tote bags design (Junior School CCA, 2025-26 Block 2): Tue
+- Touch Typing (Junior School CCA, 2025-26 Block 2): Thu
+- Touch typing (Junior School CCA, 2025-26 Block 2): Wed
+- Y3, Y4 Basketball (Junior School CCA, 2025-26 Block 2): Thu
+- Y3, Y4 Football (Junior School CCA, 2025-26 Block 2): Wed
+- Y3-6 Robo Forge (Junior School CCA, 2025-26 Block 2): Thu
+- Y5&Y6 Chinese Culture and Handicraft (Junior School CCA, 2025-26 Block 2): Thu
+- Y5, Y6 Basketball (Junior School CCA, 2025-26 Block 2): Thu
+- Y5, Y6 Football (Junior School CCA, 2025-26 Block 2): Wed
+- Zero Stress (Junior School CCA, 2025-26 Block 2): Thu
+- Zumba (Junior School CCA, 2025-26 Block 2): Tue

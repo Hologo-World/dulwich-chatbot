@@ -1047,3 +1047,22 @@
 .meet-card__join:hover {
   background: #255a4e;
 }
+
+/* Pages a voice answer came from, with their photos */
+.voice-sources {
+  margin: 0 0 1rem 2.6rem;
+}
+@media (max-width: 640px) {
+  .voice-sources {
+    margin-left: 0;
+  }
+}
+
+/* A DCB document (no web page) that a voice answer came from */
+.voice-pages .voice-pages__doc {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f3f6;
+  color: var(--ink);
+  font-weight: 500;
+}

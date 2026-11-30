@@ -1273,6 +1273,68 @@ function StageCard({ entry, ctx, onOpen, onInvite }) {
   );
 }
 
+// More photos for a journey card, from the knowledge base's photo library
+// (knowledge/images.json, collected from DCB's pages). Photos from the card's
+// own page come first. Shows nothing if the photo search isn't available.
+function CardPhotos({ item }) {
+  const { openViewer } = useLion();
+  const [photos, setPhotos] = useState([]);
+  const [broken, setBroken] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    const q = [item.title, ...(item.tags || [])].join(" ");
+    const url = `/api/dcb-photos?limit=8&q=${encodeURIComponent(q)}&page=${encodeURIComponent(item.source?.url || "")}`;
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : { photos: [] }))
+      .then((d) => {
+        if (!alive) return;
+        // not the card's own main photo again
+        setPhotos(
+          (d.photos || []).filter((p) => p.url !== item.media?.url).slice(0, 6),
+        );
+      })
+      .catch(() => alive && setPhotos([]));
+    return () => {
+      alive = false;
+    };
+  }, [item]);
+
+  const shown = photos.filter((p) => !broken.includes(p.url));
+  if (!shown.length) return null;
+  return (
+    <div className="drawer__photos answer-media">
+      <p className="answer-media__label-top">More photos from DCB</p>
+      <div className="answer-media__strip">
+        {shown.map((p) => (
+          <button
+            key={p.url}
+            type="button"
+            className="answer-media__img"
+            onClick={() =>
+              openViewer({
+                kind: "image",
+                url: p.url,
+                alt: p.alt,
+                title: p.alt,
+              })
+            }
+            aria-label={`View photo: ${p.alt}`}
+          >
+            <img
+              src={p.url}
+              alt={p.alt}
+              loading="lazy"
+              onError={() => setBroken((b) => [...b, p.url])}
+            />
+            <span>{p.alt}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Drawer({ entry, ctx, contextText, onClose }) {
   // The Lion answers right inside the drawer
   const [answer, runAnswer] = useLionAnswer();
@@ -1353,6 +1415,7 @@ function Drawer({ entry, ctx, contextText, onClose }) {
                   {para}
                 </p>
               ))}
+            <CardPhotos item={item} />
             {matchedLabels(item, ctx).length > 0 && (
               <div className="drawer__why">
                 <span>Why this is here</span>

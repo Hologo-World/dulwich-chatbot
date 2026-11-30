@@ -1,0 +1,41 @@
+# Junior School co-curricular activities (CCAs), 2026-27 Block 1
+
+The co-curricular activities (CCAs) offered to Junior School students at Dulwich College Beijing in Block 1 of the 2026-27 school year, with the days they run.
+
+- ACADEMIC-3D Printing (Junior School CCA, 2026-27 Block 1): Tue
+- Academic-Korean as a foreign language (Junior School CCA, 2026-27 Block 1): Wed
+- ACADEMIC-Robot Wars (Junior School CCA, 2026-27 Block 1): Tue, Thu, Fri
+- ACADEMIC-STEM Club (Junior School CCA, 2026-27 Block 1): Wed
+- ACADEMIC-The Mind Lab (Junior School CCA, 2026-27 Block 1): Thu
+- ACADEMIC-Touch Typing Y3- Y4 (Junior School CCA, 2026-27 Block 1): Wed
+- ACADEMIC-Touch Typing Y5/6 (Junior School CCA, 2026-27 Block 1): Thu
+- COMMUNITY IN ACTION-College Garden (Junior School CCA, 2026-27 Block 1): Wed
+- CREATIVITY-3D Printing (Junior School CCA, 2026-27 Block 1): Fri
+- CREATIVITY-Coding Club (Junior School CCA, 2026-27 Block 1): Tue
+- CREATIVITY-Creative Chinese characters (Junior School CCA, 2026-27 Block 1): Tue
+- Creativity-Cross Stitch (Junior School CCA, 2026-27 Block 1): Tue
+- CREATIVITY-DIY Pipe Cleaner Art (Junior School CCA, 2026-27 Block 1): Thu
+- Creativity-Domino Tricks (Junior School CCA, 2026-27 Block 1): Thu
+- CREATIVITY-Feelings & Expression Art Studio (Junior School CCA, 2026-27 Block 1): Wed
+- CREATIVITY-Hand Lettering (Junior School CCA, 2026-27 Block 1): Wed
+- CREATIVITY-Magic: The Gathering (Junior School CCA, 2026-27 Block 1): Tue
+- CREATIVITY-The Curious Lab (Junior School CCA, 2026-27 Block 1): Thu
+- CREATIVITY-Tote bags design (Junior School CCA, 2026-27 Block 1): Tue
+- CREATIVITY-Y3/4 Cooking with Sodexo (Junior School CCA, 2026-27 Block 1): Tue
+- CREATIVITY-Y5/6 Cooking with Sodexo (Junior School CCA, 2026-27 Block 1): Thu
+- Creativity-Zero Stress (Junior School CCA, 2026-27 Block 1): Thu
+- SPORT-JS Sports Team Tryouts (2 Hours) (Junior School CCA, 2026-27 Block 1): Mon
+- SPORT-Running and Fitness (Junior School CCA, 2026-27 Block 1): Tue
+- SPORT-Y3/4 Badminton (Junior School CCA, 2026-27 Block 1): Thu
+- SPORT-Y3/4 Basketball (Junior School CCA, 2026-27 Block 1): Fri
+- SPORT-Y3/4 Boys Football (Junior School CCA, 2026-27 Block 1): Wed
+- SPORT-Y3/4 Girls Football (Junior School CCA, 2026-27 Block 1): Wed
+- SPORT-Y3/4 Handball (Junior School CCA, 2026-27 Block 1): Tue
+- SPORT-Y3/4 Mini Volleyball (Junior School CCA, 2026-27 Block 1): Thu
+- SPORT-Y5/6 Basketball (Junior School CCA, 2026-27 Block 1): Fri
+- SPORT-Y5/6 Boys Football (2 Hours) (Junior School CCA, 2026-27 Block 1): Wed
+- SPORT-Y5/6 Girls Football (2 Hours) (Junior School CCA, 2026-27 Block 1): Wed
+- SPORT-Y5/6 Handball (2 Hours) (Junior School CCA, 2026-27 Block 1): Tue
+- SPORT-Y5/6 Mini Volleyball (2 Hours) (Junior School CCA, 2026-27 Block 1): Thu
+- SPORT-Y5/6 Teeball (Junior School CCA, 2026-27 Block 1): Fri
+- The Body Detectives (Junior School CCA, 2026-27 Block 1): Tue

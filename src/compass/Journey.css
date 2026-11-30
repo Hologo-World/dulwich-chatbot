@@ -538,3 +538,11 @@
   margin-top: 0.2rem;
   font-style: italic;
 }
+
+/* More photos from the knowledge base, inside a journey card */
+.drawer__photos {
+  margin: 1.25rem 0;
+}
+.drawer__photos .answer-media__strip {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}

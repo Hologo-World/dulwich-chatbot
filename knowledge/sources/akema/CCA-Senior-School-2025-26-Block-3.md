@@ -1,0 +1,56 @@
+# Senior School co-curricular activities (CCAs), 2025-26 Block 3
+
+The co-curricular activities (CCAs) offered to Senior School students at Dulwich College Beijing in Block 3 of the 2025-26 school year, with the days they run.
+
+- Academic - Human Rights Club (Senior School CCA, 2025-26 Block 3): Thu
+- Academic- Competition Mathematicians in Training (CMIT) (Senior School CCA, 2025-26 Block 3): Thu
+- Academic- KS4&5 revision Chemistry (Senior School CCA, 2025-26 Block 3): Thu
+- Academic- KS4&5 revision English Y11 (Senior School CCA, 2025-26 Block 3): Tue
+- Academic- KS4&5 revision History (Senior School CCA, 2025-26 Block 3): Wed
+- Academic- KS4&5 revision Mathematics (Senior School CCA, 2025-26 Block 3): Thu
+- Academic- STEM Research & Competition Training (Senior School CCA, 2025-26 Block 3): Tue
+- Academic-Battle of the Books (Senior School CCA, 2025-26 Block 3): Fri
+- Academic-Fantasy Finance (Senior School CCA, 2025-26 Block 3): Tue
+- Academic-KS4&5 revision Chemistry (Senior School CCA, 2025-26 Block 3): Fri
+- Academic-Psychology Club (Senior School CCA, 2025-26 Block 3): Fri
+- Creative - Yearbook Team (Senior School CCA, 2025-26 Block 3): Tue
+- Creative -Robotics Competition (KS3) (Senior School CCA, 2025-26 Block 3): Thu
+- Creative-Chess Club (Senior School CCA, 2025-26 Block 3): Tue
+- Creative-Dungeons and Dragons (Senior School CCA, 2025-26 Block 3): Fri
+- Creative-Garden Club + (Senior School CCA, 2025-26 Block 3): Wed
+- Creative-Media Team (Senior School CCA, 2025-26 Block 3): Tue
+- Creative-Puzzle Club (Senior School CCA, 2025-26 Block 3): Thu
+- Creativity- Tuesdays Craft Club (Senior School CCA, 2025-26 Block 3): Tue
+- Debate and Public Speaking- The Legal Club (Senior School CCA, 2025-26 Block 3): Tue
+- Debate and Public Speaking- World Scholar's Cup (Senior School CCA, 2025-26 Block 3): Wed
+- Debate and Public Speaking-MUN<Fri> (Senior School CCA, 2025-26 Block 3): Fri
+- Design Technology - FRC Helion 7738 Robotics (Senior School CCA, 2025-26 Block 3): Thu
+- Environment-Echo-location (Senior School CCA, 2025-26 Block 3): Thu
+- Film Studies - Filmmaking Club (Senior School CCA, 2025-26 Block 3): Wed
+- Languages - Chinese Student Press (Senior School CCA, 2025-26 Block 3): Wed
+- Languages - Classica (Senior School CCA, 2025-26 Block 3): Wed
+- Magic the Gathering (Senior School CCA, 2025-26 Block 3): Tue
+- Other - Economics Society (Senior School CCA, 2025-26 Block 3): Thu
+- Other - Team Competition Program (Shortened: TCP) (Senior School CCA, 2025-26 Block 3): Tue
+- Other-International History Bee and Bowl (Senior School CCA, 2025-26 Block 3): Wed
+- Performing Arts-Flute Ensemble (Senior School CCA, 2025-26 Block 3): Fri
+- Performing Arts-L1ONET (dcb dance team) (Senior School CCA, 2025-26 Block 3): Wed
+- Performing Arts-Music Composition Club (Senior School CCA, 2025-26 Block 3): Thu
+- PLE (Princeton Learning Experience: Youth Volunteer Teaching and Leadership) (Senior School CCA, 2025-26 Block 3): Wed
+- Robot Wars (Senior School CCA, 2025-26 Block 3): Wed
+- Science - The Curie Quest (Senior School CCA, 2025-26 Block 3): Fri
+- Science - The Eureka Science Project (Senior School CCA, 2025-26 Block 3): Tue
+- Service - Universal Accessibility (Senior School CCA, 2025-26 Block 3): Thu
+- Service - WHM (Senior School CCA, 2025-26 Block 3): Tue
+- Service - Worldwide newspaper (Senior School CCA, 2025-26 Block 3): Thu
+- Service - Worldwise Press Newspaper (Senior School CCA, 2025-26 Block 3): Thu
+- Service-Knitting and crochet for beginners (Senior School CCA, 2025-26 Block 3): Tue
+- Service-Ocean Pandas (Senior School CCA, 2025-26 Block 3): Wed
+- Service-The Economics Square (Senior School CCA, 2025-26 Block 3): Tue
+- Sports - U12 Boys Basketball (Senior School CCA, 2025-26 Block 3): Tue
+- Sports - U12 Girls Basketball (Senior School CCA, 2025-26 Block 3): Tue
+- Sports - U14 Boys Basketball (Senior School CCA, 2025-26 Block 3): Tue
+- Sports - U14 Girls Basketball (Senior School CCA, 2025-26 Block 3): Tue
+- Sports - U19 Badminton (Senior School CCA, 2025-26 Block 3): Wed
+- Sports - U19 Boys Football (Senior School CCA, 2025-26 Block 3): Wed
+- Sports - U19 Girls Football (Senior School CCA, 2025-26 Block 3): Wed
