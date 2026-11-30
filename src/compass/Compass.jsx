@@ -10,9 +10,11 @@ import {
   AGE_CUTOFF,
   ageToYear,
   INTEREST_AREAS,
+  DCB_BASE_URL,
 } from "./journeyData";
 import { onAkemaEvent } from "./akemaBridge";
 import { LionAnswerCard, useLion, useLionAnswer } from "../lion/Lion";
+import { rememberName, track } from "../analytics/track";
 import { logGap, readGaps } from "./gaps";
 import "./Compass.css";
 import "./Journey.css";
@@ -86,10 +88,16 @@ function buildJourney(ctx) {
       (e) =>
         e.stage === stage.id &&
         !used.has(e.id) &&
-        (!e.years || ctx.year == null || e.years.includes(ctx.year)),
+        (!e.years || ctx.year == null || e.years.includes(ctx.year)) &&
+        // a card about one interest (e.g. competitive sport) needs that interest
+        (!e.requires || e.requires.some((t) => tags.has(t))),
     )
       .map((e) => ({ e, score: e.tags.filter((t) => tags.has(t)).length }))
-      .sort((a, b) => b.score - a.score)[0];
+      // best match first; with no match, the stage's general (fallback) card
+      .sort(
+        (a, b) =>
+          b.score - a.score || (b.e.fallback ? 1 : 0) - (a.e.fallback ? 1 : 0),
+      )[0];
 
     if (best && (best.score > 0 || !stage.needsMatch)) {
       used.add(best.e.id);
@@ -102,6 +110,51 @@ function buildJourney(ctx) {
 
 const keyOf = (s) =>
   s.kind === "item" ? s.item.id : `${s.kind}-${s.topic || ""}`;
+
+// ── Journey cards built from the knowledge base ────────────
+// The curated cards show at once; /api/journey then builds each stage from
+// the knowledge base for this child (their section, interests, priorities),
+// and those cards replace the curated ones. Set VITE_KB_JOURNEY=off to stop.
+const USE_KB_JOURNEY =
+  (import.meta.env.VITE_KB_JOURNEY || "on").toLowerCase() !== "off";
+
+function mergeKb(base, cards) {
+  return base.map((s) => {
+    if (s.kind === "invite") return s;
+    const c = cards.find((x) => x.stage === s.stage.id);
+    if (!c) return s;
+    if (c.gap) {
+      // keep a curated card if there is one; otherwise a helpful gap
+      return s.kind === "item"
+        ? s
+        : { ...s, kind: "gap", closest: c.closest, ask: c.ask };
+    }
+    const link = (c.sources || []).find((x) => x.url);
+    return {
+      stage: s.stage,
+      kind: "item",
+      item: {
+        id: `kb-${s.stage.id}`,
+        kb: true,
+        stage: s.stage.id,
+        tags: [],
+        verified: true,
+        title: c.title,
+        summary: c.summary,
+        detail: c.detail,
+        why: c.why,
+        sources: c.sources || [],
+        media: c.photo
+          ? { type: "image", url: c.photo.url, alt: c.photo.alt }
+          : s.item?.media || null,
+        fallbackMedia: s.item?.media || null, // if the knowledge-base photo won't load
+        source: link
+          ? { label: link.title.replace(/^[^:]+:\s*/, ""), url: link.url }
+          : { label: c.sources?.[0]?.title || "DCB", url: DCB_BASE_URL },
+      },
+    };
+  });
+}
 
 // ── Natural-language parsing (simple keyword PoC) ──────────
 // Swap this for an LLM extraction call later; keep the same output shape.
@@ -320,21 +373,28 @@ const WELCOME_BACK =
   "Welcome back. Here’s the journey you were exploring. Anything you’d like to change?";
 
 // ── Adaptive discovery: information goals, not a script ─────
+// Every journey captures interests AND what the family wants school to help
+// with; languages last (optional). Steps move on with a button, so parents can
+// choose several options.
 function nextGoal(ctx, answered) {
   if (ctx.year == null) return "age";
   if (!answered.interests) return "interests";
-  if (!ctx.languages.length && !answered.languages) return "languages";
-  if (!ctx.priorities.length && !answered.priorities) return "priorities";
+  if (!answered.priorities || !ctx.priorities.length) return "priorities";
+  if (!answered.languages) return "languages";
   return "ready";
 }
 
-const PROMPTS = {
-  age: `How old will they be on ${AGE_CUTOFF}, when they’d join?`,
-  interests: "What do they happily spend hours doing?",
-  languages: "Which languages does your child feel most comfortable using?",
-  priorities: "Anything you’d especially love school to help them grow in?",
-  ready: "That gives me plenty to start with. Let me show you something.",
-};
+const MAX_PRIORITIES = 3;
+function prompt(goal, name) {
+  const who = name || "your child";
+  return {
+    age: `How old will ${name || "they"} be on ${AGE_CUTOFF}, when they’d join?`,
+    interests: `What is ${who} into?`,
+    priorities: `What would you love DCB to help ${who} grow in?`,
+    languages: `Which languages is ${who} most comfortable in?`,
+    ready: "That gives me plenty to start with. Let me show you something.",
+  }[goal];
+}
 
 const WELCOME =
   "Hello, I’m the DCB Lion. Tell me a little about your child and I’ll show you what their time at Dulwich College Beijing could include.";
@@ -356,6 +416,7 @@ export default function Compass({
 
   // How the Lion refers to this child, so each child's details stay separate
   const childName = child?.name?.trim() || "";
+  useEffect(() => rememberName(childName), [childName]);
   const who = childName
     ? `My child ${childName}`
     : familySize > 1
@@ -405,10 +466,116 @@ export default function Compass({
   const { askInSheet, setPageContext } = useLion();
   const [intro, runIntro, resetIntro] = useLionAnswer(saved?.intro);
 
-  const journey = useMemo(() => buildJourney(ctx), [ctx]);
+  const baseJourney = useMemo(() => buildJourney(ctx), [ctx]);
+
+  // Personalised cards from the knowledge base (see mergeKb)
+  const kbChoices = useMemo(
+    () =>
+      JSON.stringify({
+        year: ctx.year,
+        age: ctx.age,
+        interests: ctx.interests
+          .map((id) => findOption(id)?.label)
+          .filter(Boolean),
+        priorities: ctx.priorities
+          .map((id) => findOption(id)?.label)
+          .filter(Boolean),
+        languages: ctx.languages
+          .map((id) => findOption(id)?.label)
+          .filter(Boolean),
+      }),
+    [ctx],
+  );
+  const [kb, setKb] = useState({ key: null, cards: null, loading: false });
+  useEffect(() => {
+    if (!USE_KB_JOURNEY || phase !== "journey" || ctx.year == null) return;
+    const cacheKey = `compass-kb-journey:${kbChoices}`;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+      if (cached) {
+        setKb({ key: kbChoices, cards: cached, loading: false });
+        return;
+      }
+    } catch {
+      /* no cache */
+    }
+    let alive = true;
+    setKb((k) => ({ ...k, loading: true }));
+    const t = setTimeout(() => {
+      fetch("/api/journey", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: kbChoices,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!alive) return;
+          if (d?.cards?.length) {
+            try {
+              sessionStorage.setItem(cacheKey, JSON.stringify(d.cards));
+            } catch {
+              /* full */
+            }
+            setKb({ key: kbChoices, cards: d.cards, loading: false });
+          } else setKb((k) => ({ ...k, loading: false }));
+        })
+        .catch(() => alive && setKb((k) => ({ ...k, loading: false })));
+    }, 1200); // wait until the parent has finished adjusting
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [phase, kbChoices, ctx.year]);
+  const journey = useMemo(
+    () =>
+      kb.key === kbChoices && kb.cards
+        ? mergeKb(baseJourney, kb.cards)
+        : baseJourney,
+    [baseJourney, kb, kbChoices],
+  );
+
+  // For the school's dashboard: what this family chose (no names)
+  const trackedRef = useRef("");
+  useEffect(() => {
+    if (phase !== "journey") return;
+    const summary = {
+      year: ctx.year,
+      age: ctx.age,
+      section:
+        ctx.year == null
+          ? null
+          : ctx.year <= 2
+            ? "DUCKS"
+            : ctx.year <= 6
+              ? "Junior School"
+              : "Senior School",
+      interests: ctx.interests
+        .map((id) => findOption(id)?.label)
+        .filter(Boolean),
+      priorities: ctx.priorities
+        .map((id) => findOption(id)?.label)
+        .filter(Boolean),
+      languages: ctx.languages
+        .map((id) => findOption(id)?.label)
+        .filter(Boolean),
+      gaps: journey.filter((j) => j.kind === "gap").map((j) => j.stage.id),
+    };
+    const key = JSON.stringify(summary);
+    if (key === trackedRef.current) return;
+    const t = setTimeout(() => {
+      trackedRef.current = key;
+      track("journey", { ...summary, child: child?.id });
+    }, 2500); // wait until the parent has finished adjusting
+    return () => clearTimeout(t);
+  }, [phase, ctx, journey, child?.id]);
   const contextText = describeContext(ctx, who);
   const goal = nextGoal(ctx, answered);
-  const canReveal = ctx.year != null && ctx.interests.length > 0;
+  // Interests and growth priorities come first, in every journey
+  const canReveal =
+    ctx.year != null &&
+    ctx.interests.length > 0 &&
+    answered.priorities &&
+    ctx.priorities.length > 0;
 
   // Keep the latest journey available to the link handler
   const journeyRef = useRef(journey);
@@ -510,6 +677,7 @@ export default function Compass({
               stage: s.stage.id,
               kind: s.kind,
               item: s.item?.id ?? null,
+              kbItem: s.item?.kb ? s.item : undefined,
             }))
           : null,
       loggedGaps: [...loggedGaps.current],
@@ -835,7 +1003,7 @@ export default function Compass({
               </>
             ) : (
               <>
-                <p className="question__text">{PROMPTS[goal]}</p>
+                <p className="question__text">{prompt(goal, childName)}</p>
                 {goal === "age" && (
                   <>
                     <div
@@ -864,7 +1032,8 @@ export default function Compass({
                 {goal === "interests" && (
                   <>
                     <p className="question__hint">
-                      Pick any areas first, then tell me more if you like.
+                      Pick what they enjoy or are curious about, then add detail
+                      if you like.
                     </p>
                     <InterestPicker
                       selected={ctx.interests}
@@ -878,16 +1047,44 @@ export default function Compass({
                     />
                   </>
                 )}
-                {(goal === "languages" || goal === "priorities") && (
+                {goal === "priorities" && (
                   <>
+                    <p className="question__hint">
+                      Choose up to {MAX_PRIORITIES}. This shapes the whole
+                      journey.
+                    </p>
                     <Chips
-                      options={OPTIONS[goal]}
-                      selected={ctx[goal]}
-                      onToggle={(id) => toggle(goal, id)}
+                      options={OPTIONS.priorities}
+                      selected={ctx.priorities}
+                      onToggle={(id) => {
+                        if (
+                          !ctx.priorities.includes(id) &&
+                          ctx.priorities.length >= MAX_PRIORITIES
+                        )
+                          return;
+                        toggle("priorities", id);
+                      }}
                     />
                     <QuestionActions
+                      primary={ctx.priorities.length ? "Next" : null}
+                      onPrimary={() => markAnswered("priorities")}
+                    />
+                  </>
+                )}
+                {goal === "languages" && (
+                  <>
+                    <Chips
+                      options={OPTIONS.languages}
+                      selected={ctx.languages}
+                      onToggle={(id) => toggle("languages", id)}
+                    />
+                    <QuestionActions
+                      primary={
+                        ctx.languages.length ? "That’s everything" : null
+                      }
+                      onPrimary={() => markAnswered("languages")}
                       secondary="Skip"
-                      onSecondary={() => markAnswered(goal)}
+                      onSecondary={() => markAnswered("languages")}
                     />
                   </>
                 )}
@@ -924,6 +1121,11 @@ export default function Compass({
                     : " Exploring for more than one child? Add them at the top."}
                 </p>
                 <p className="lion-say lion-say--small">{lionNote}</p>
+                {kb.loading && (
+                  <p className="kb-note" role="status">
+                    Personalising from DCB’s knowledge…
+                  </p>
+                )}
                 <LionAnswerCard state={intro} />
               </div>
             </div>
@@ -981,7 +1183,15 @@ export default function Compass({
                   <StageCard
                     entry={s}
                     ctx={ctx}
-                    onOpen={() => setOpenItem(s)}
+                    onOpen={() => {
+                      setOpenItem(s);
+                      if (s.item)
+                        track("card_view", {
+                          id: s.item.id,
+                          stage: s.stage.id,
+                          title: s.item.title,
+                        });
+                    }}
                     onInvite={openEditor}
                   />
                 </li>
@@ -996,13 +1206,16 @@ export default function Compass({
             <button
               type="button"
               className="chip"
-              onClick={() =>
+              onClick={() => {
+                // open the Looking Ahead card (and bring the stage into view)
+                const ahead = journey.find((j) => j.stage.id === "ahead");
                 document.getElementById("stage-ahead")?.scrollIntoView({
                   behavior: "smooth",
-                  inline: "start",
+                  inline: "center",
                   block: "nearest",
-                })
-              }
+                });
+                if (ahead?.kind === "item") setOpenItem(ahead);
+              }}
             >
               Look further ahead
             </button>
@@ -1040,6 +1253,7 @@ export default function Compass({
                 href={ADMISSIONS_URL}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => track("cta", { action: "Speak to Admissions" })}
               >
                 Speak to Admissions
               </a>
@@ -1048,6 +1262,7 @@ export default function Compass({
                 href={VISIT_URL}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => track("cta", { action: "Arrange a visit" })}
               >
                 Arrange a visit
               </a>
@@ -1148,13 +1363,24 @@ function ContextBar({ ctx, onRemove, onEdit, editing }) {
 
 // Areas first; picking an area opens its specifics underneath
 function InterestPicker({ selected, onToggle }) {
-  const areas = INTEREST_AREAS.map((a) => ({ id: a.id, label: a.label }));
+  const group = (g) =>
+    INTEREST_AREAS.filter((a) => (a.group || "doing") === g).map((a) => ({
+      id: a.id,
+      label: a.label,
+    }));
   const open = INTEREST_AREAS.filter(
     (a) => a.children.length && selected.includes(a.id),
   );
   return (
     <div className="interest-picker">
-      <Chips options={areas} selected={selected} onToggle={onToggle} />
+      <p className="interest-picker__group">Things they love doing</p>
+      <Chips options={group("doing")} selected={selected} onToggle={onToggle} />
+      <p className="interest-picker__group">Things they’re curious about</p>
+      <Chips
+        options={group("curious")}
+        selected={selected}
+        onToggle={onToggle}
+      />
       {open.map((a) => (
         <div key={a.id} className="subpick">
           <p className="subpick__q">
@@ -1225,12 +1451,16 @@ function StageCard({ entry, ctx, onOpen, onInvite }) {
   if (entry.kind === "gap") {
     return (
       <button type="button" className="jcard jcard--gap" onClick={onOpen}>
-        <p className="jcard__gap-title">Not verified yet</p>
-        <p>
-          I don’t have verified DCB information for this part of the journey
-          yet.
+        <p className="jcard__gap-title">
+          {entry.closest ? "The closest we have" : "Not verified yet"}
         </p>
-        <span className="jcard__cta">See options</span>
+        <p>
+          {entry.closest ||
+            "I don’t have verified DCB information for this part of the journey yet."}
+        </p>
+        <span className="jcard__cta">
+          {entry.ask ? "Ask the Lion" : "See options"}
+        </span>
       </button>
     );
   }
@@ -1240,18 +1470,13 @@ function StageCard({ entry, ctx, onOpen, onInvite }) {
   return (
     <button type="button" className="jcard" onClick={onOpen}>
       <div className="jcard__media">
-        {item.media?.type === "image" ? (
-          <img src={item.media.url} alt={item.media.alt || ""} loading="lazy" />
-        ) : (
-          <span className="jcard__media-empty" aria-hidden="true">
-            🦁
-          </span>
-        )}
+        <SafeImage media={item.media} fallback={item.fallbackMedia} lazy />
         {!item.verified && <span className="badge jcard__badge">Draft</span>}
       </div>
       <div className="jcard__body">
         <h3 className="jcard__title">{item.title}</h3>
         <p className="jcard__summary">{item.summary}</p>
+        {item.why && <p className="jcard__why">{item.why}</p>}
         {links.length > 0 && (
           <ul className="jcard__tags" aria-label="Connected to what you shared">
             {links.map((l) => (
@@ -1270,6 +1495,32 @@ function StageCard({ entry, ctx, onOpen, onInvite }) {
         </span>
       </div>
     </button>
+  );
+}
+
+// A card photo that falls back if it won't load: first to the curated
+// card's photo, then to the Lion
+function SafeImage({ media, fallback, lazy = false }) {
+  const [failed, setFailed] = useState([]);
+  const options = [media, fallback].filter(
+    (m) => m?.type === "image" && m.url && !failed.includes(m.url),
+  );
+  const show = options[0];
+  if (!show) {
+    return (
+      <span className="jcard__media-empty" aria-hidden="true">
+        🦁
+      </span>
+    );
+  }
+  return (
+    <img
+      key={show.url}
+      src={show.url}
+      alt={show.alt || ""}
+      loading={lazy ? "lazy" : undefined}
+      onError={() => setFailed((f) => [...f, show.url])}
+    />
   );
 }
 
@@ -1397,7 +1648,7 @@ function Drawer({ entry, ctx, contextText, onClose }) {
           <>
             <div className="drawer__hero">
               {item.media?.type === "image" ? (
-                <img src={item.media.url} alt={item.media.alt || ""} />
+                <SafeImage media={item.media} fallback={item.fallbackMedia} />
               ) : (
                 <Media media={item.media} />
               )}
@@ -1416,7 +1667,30 @@ function Drawer({ entry, ctx, contextText, onClose }) {
                 </p>
               ))}
             <CardPhotos item={item} />
-            {matchedLabels(item, ctx).length > 0 && (
+            {item.why && (
+              <div className="drawer__why">
+                <span>Why this is here</span>
+                <p>{item.why}</p>
+              </div>
+            )}
+            {item.kb && item.sources?.length > 0 && (
+              <p className="drawer__sources">
+                From DCB’s information:{" "}
+                {item.sources.map((src, i) => (
+                  <span key={src.url || src.title}>
+                    {i > 0 && ", "}
+                    {src.url ? (
+                      <a href={src.url} target="_blank" rel="noreferrer">
+                        {src.title.replace(/^[^:]+:\s*/, "")}
+                      </a>
+                    ) : (
+                      src.title
+                    )}
+                  </span>
+                ))}
+              </p>
+            )}
+            {!item.why && matchedLabels(item, ctx).length > 0 && (
               <div className="drawer__why">
                 <span>Why this is here</span>
                 <ul className="jcard__tags">

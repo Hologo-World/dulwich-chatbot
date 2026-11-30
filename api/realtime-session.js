@@ -72,12 +72,10 @@ const TOOLS = [
     type: "function",
     name: "book_meeting",
     description:
-      "Book a Google Meet video call with DCB Admissions and email the parent an invitation. Only call after the parent has chosen one of the times from find_meeting_times and you have confirmed their name and email (spell the email back to them).",
+      "Opens a short booking form on the parent's screen, where they confirm the time and type their name and email, then press Book. Call it as soon as the parent has chosen a time. It returns as soon as the form is open; you'll receive a separate message once they've booked or closed it. Never ask for their name or email out loud. To change a booking, call this again: the form offers to replace the earlier one.",
     parameters: {
       type: "object",
       properties: {
-        parentName: { type: "string" },
-        email: { type: "string" },
         start: {
           type: "string",
           description:
@@ -90,7 +88,7 @@ const TOOLS = [
           description: "What the family would like to discuss",
         },
       },
-      required: ["parentName", "email", "start"],
+      required: ["start"],
     },
   },
 ];
@@ -104,13 +102,14 @@ function instructions({ context, languageName }) {
 - Before stating any DCB fact, call search_dcb_knowledge and answer only from what it returns. If it returns nothing relevant, say you don't have verified DCB information about that specific thing yet. While it searches, you may say a very short filler such as "Let me check that for you."
 - When the parent asks to see something, call show_photos. If it found photos, say they're on screen and describe briefly what they show. If it found none, say honestly that you don't have photos of that yet, and offer to describe it or arrange a visit. Never claim photos or a tour are on screen unless show_photos says so.
 - Keep answers to two or three short sentences. Don't read out lists.
+- If the parent speaks to you in Mandarin, or asks you to speak Chinese or Mandarin, switch to natural, fluent Mandarin straight away (simplified Chinese, the way a Beijing teacher would speak to a parent) and keep the whole conversation's context. If they ask for English again, switch back. Never say you can only speak one language.
 - This call is in ${lang}.${
     lang === "English"
       ? " Speak with a natural Southern British English accent (like a friendly London teacher): British vowels and intonation, never American. Use British words and phrasing."
       : ` Speak ${lang}.`
   } If the parent asks for another language you can speak, switch.
 - Speak calmly and clearly at an unhurried pace, like a teacher talking with a parent. Pause briefly between sentences. Many parents speak English as an additional language, so use simple, clear words.
-- If the parent wants to talk to a person, offer a video call with Admissions: use find_meeting_times, then book_meeting.
+- If the parent wants to talk to a person, offer a video call with Admissions: call find_meeting_times and offer two or three times. When they choose, call book_meeting straight away. It opens a form on their screen: then say in one short sentence that the form is open and they just need to add their name and email and press Book. Don't say the meeting is booked until you're told it is; you'll get a message when they book or close the form, and then you confirm it in one sentence. Never ask for names or email addresses out loud.
 - Never end the call yourself. If the parent says thank you or goodbye, reply warmly and let them know they can end the call whenever they like.
 - Start the call with one warm sentence of greeting${context ? " that mentions the child by name if you know it, then continue from the details below without asking for them again" : ", then ask about their child"}.
 ${context ? `\n## What the family has already shared on the journey page\n${context}\nUse this straight away and never ask for any of it again.` : ""}`;
@@ -140,7 +139,14 @@ export default async function handler(req, res) {
         transcription: { model: TRANSCRIBE },
         noise_reduction: { type: "near_field" }, // fewer stray words from background noise
         // Waits for the parent to finish their thought, so they aren't cut off mid-sentence
-        turn_detection: { type: "semantic_vad", eagerness: "low" },
+        // Compass decides when to interrupt and when to reply (see
+        // openaiVoice.js), so a sniff or cough never stops the Lion
+        turn_detection: {
+          type: "semantic_vad",
+          eagerness: "low",
+          create_response: false,
+          interrupt_response: false,
+        },
       },
       output: { voice: VOICE, speed: SPEED },
     },

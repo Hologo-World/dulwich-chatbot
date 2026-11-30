@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-29T23:54:48.399Z",
+ "builtAt": "2026-11-30T16:05:57.432Z",
  "chunks": [
   {
    "id": "0",
@@ -12451,6 +12451,22 @@
   },
   {
    "id": "1556",
+   "title": "verified facts",
+   "url": null,
+   "source": "knowledge/sources/verified-facts.md",
+   "part": 1,
+   "text": "# DCB verified facts (authoritative)\nThis document overrides every other source. Older documents (magazines, presentations, interviews) may name former staff or out-of-date details: when they disagree with this page, this page is right. Items marked TO CONFIRM must not be stated until DCB confirms them.\nLast reviewed: 30 November 2026, by Hologo. To be signed off by DCB Admissions.\n## College leadership\n- Head of College: Dr Cameron Pyke. He was Acting Head of College in 2025/26 and was then appointed permanent Head of College. Source: DCB news, \"Dr Cameron Pyke Appointed Permanent Head of College\".\n- Anthony Coles is the FORMER Head of College (until 2025). Never describe him as the current Head.\n- Head of Senior School: Clare Anderson-Au. Source: DCB news, \"Celebrating Impressive Early University Offers for Class of 2026\" (January 2026)."
+  },
+  {
+   "id": "1557",
+   "title": "verified facts",
+   "url": null,
+   "source": "knowledge/sources/verified-facts.md",
+   "part": 2,
+   "text": "- Head of Junior School: TO CONFIRM with DCB. Do not name anyone in this role. (Older material names Aidan Stallwood; DCB's current Junior School page no longer does, so don't use that name until confirmed.)\n- Head of DUCKS: TO CONFIRM with DCB. Do not name anyone in this role.\n- For any other staff role, do not give a name unless DCB confirms it on this page.\n- DUCKS: the early years school, ages 2 to 7 (up to Year 2). Source: DCB DUCKS page.\n- Junior School: Years 3 to 6, ages 7 to 11. Source: DCB Junior School page.\n- Senior School: Years 7 to 13, ages 11 to 18, with IGCSE, A Levels and the IB Diploma. Source: DCB Senior School page.\n- A child's year group is based on their age on 1 September of the year they join. (Exact cut-off rule TO CONFIRM with Admissions.)"
+  },
+  {
+   "id": "1558",
    "title": "Home",
    "url": "https://beijing.dulwich.org/",
    "source": "website",
@@ -12458,7 +12474,7 @@
    "text": "Best International School in Beijing | British School | Dulwich College Beijing\nWe nurture and celebrate all of our students and encourage them to be aspirational.\nDulwich College Beijing is a very special place. Through the quality of our teaching and pastoral care, and the range of opportunities we offer beyond the classroom, we live out our mission to 'Live Worldwise' every day.\nDr Cameron Pyke, Head of College\nWorld-class international education for students aged 2-18\nOur students excel locally, regionally, and worldwide.\nOur Voice, Our Story, Our Journey.\nI can t wait to come to school every day. It s so much fun!\nWe are very thankful to this school for all the help and resources that they had put in for our children and how they have developed so well.\nParent of Carmen, Class of 2025\nEducation should be a safe and fun environment for everyone."
   },
   {
-   "id": "1557",
+   "id": "1559",
    "title": "Home",
    "url": "https://beijing.dulwich.org/",
    "source": "website",
@@ -12466,7 +12482,7 @@
    "text": "I want to keep growing. I hope to speak up for my class and help create positive changes that make our school and community even better.\nYou always feel so welcomed and feel you belong in this diverse community, no matter what type of identity you have.\nEva C, Senior School student\nKindness from teachers, and all the care from the school I hold them close to my heart, and they mean more than the words can say.\nParent of Zizai, Class of 2025"
   },
   {
-   "id": "1558",
+   "id": "1560",
    "title": "Family Of Schools: Educational Leadership",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/educational-leadership",
    "source": "website",
@@ -12474,7 +12490,7 @@
    "text": "Educational Leadership | Dulwich College International | Dulwich College Beijing Educational Leadership"
   },
   {
-   "id": "1559",
+   "id": "1561",
    "title": "Family Of Schools: Global Partnerships",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/global-partnerships",
    "source": "website",
@@ -12482,7 +12498,7 @@
    "text": "Global Partnerships | Dulwich College International | Dulwich College Beijing\nIn July 2016, the 400th anniversary of Shakespeare’s death, Dulwich College International entered into a three-year agreement with the Royal Shakespeare Company’s (RSC) Education Department as its exclusive school partner in China, South Korea and Singapore.\nOur partnership with the RSC offers students aged 10 to 18 years a wide array of opportunities to deepen their understanding of Shakespeare’s works through tried and tested strategies from the RSC’s rehearsal rooms. The programme includes residencies at the schools by RSC artists, tailored student workshops, and access to the RSC’s online resources as well as RSC performances in the UK and Asia. The programme culminates in student performances across the DCI network."
   },
   {
-   "id": "1560",
+   "id": "1562",
    "title": "Family Of Schools: Global Partnerships",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/global-partnerships",
    "source": "website",
@@ -12490,7 +12506,7 @@
    "text": "In addition to student activities, there is a structured programme of Professional Learning for drama and English teachers across the Dulwich network supported by online resources.\nRoyal Northern College of Music\nThe Dulwich College International schools also work with the Royal Northern College of Music , whose Head of Popular Music, Andy Stott, and members of their 24-strong session orchestra facilitated workshops at the Dulwich Festival of Music in November 2016.\nBerklee College of Music is the largest independent college of contemporary music in the world and has supported the Dulwich College International Diversity series for the past three years."
   },
   {
-   "id": "1561",
+   "id": "1563",
    "title": "Family Of Schools: Global Partnerships",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/global-partnerships",
    "source": "website",
@@ -12498,7 +12514,7 @@
    "text": "Over the past ten years our students have been privileged to work with the world famous Vienna Boys’ Choir . Learning experiences such as the Dulwich College International Vienna Choir Tour have given several students the opportunity to become members of the Vienna Boys’ Choir."
   },
   {
-   "id": "1562",
+   "id": "1564",
    "title": "Family Of Schools: Worldwise Events",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/worldwise-events",
    "source": "website",
@@ -12506,7 +12522,7 @@
    "text": "Worldwise Events | Dulwich College International | Dulwich College Beijing Worldwise Events\nWhat are Worldwise Events?"
   },
   {
-   "id": "1563",
+   "id": "1565",
    "title": "Family Of Schools: Worldwise Events",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/worldwise-events",
    "source": "website",
@@ -12514,7 +12530,7 @@
    "text": "Worldwise Events are hands-on collaborative learning experiences for members of the Dulwich community combining theory and real-world application to foster meaningful, long-lasting connections across our schools and colleges. ​For students, these events allow further understanding of their world and their ability to make an impact while developing socio-emotional competencies and preparing for life beyond school. ​For teachers, these experiences provide unique opportunities to connect, share best practices and learn from each other while developing themselves professionally with world-renowned practitioners and educators.​ And, joining as both audience and active participants, parents and alumni are able to play a core and continuing part of the global Dulwich family.​ For everyone, Worldwise Events are not only thrilling experiences but also expansive and inspiring demonstrations of the talent, dedication and collaborative power within our community."
   },
   {
-   "id": "1564",
+   "id": "1566",
    "title": "Family Of Schools: Worldwise Events",
    "url": "https://beijing.dulwich.org/why-dulwich/family-of-schools/worldwise-events",
    "source": "website",
@@ -12522,7 +12538,7 @@
    "text": "Your browser does not support the video tag.\nLearn more about our exclusive partnership with the Royal Shakespeare Company"
   },
   {
-   "id": "1565",
+   "id": "1567",
    "title": "Our College: Outstanding Academic Results: IGCSE and IB Diploma",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/academic-results",
    "source": "website",
@@ -12530,7 +12546,7 @@
    "text": "Leading IB & IGCSE School in China with Outstanding Results | Dulwich College Beijing\nOutstanding Academic Results: IGCSE and IB Diploma\nVisit Senior School page Explore Latest Academic News"
   },
   {
-   "id": "1566",
+   "id": "1568",
    "title": "Our College: Affiliations & Accreditations",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/affiliations-accreditations",
    "source": "website",
@@ -12538,7 +12554,7 @@
    "text": "Affiliations & Accreditations | Dulwich College Beijing\nAffiliations & Accreditations\nSchool Heritage Our Learning Principles\nCouncil of International Schools\nA global non-profit membership organisation that provides services to primary schools, secondary schools, and higher education institutions. The community includes 729 schools and 556 colleges and universities representing 112 countries.\nWestern Association of Schools and Colleges\nWASC is one of six official academic bodies responsible for the accreditation of public and private universities, colleges, secondary and elementary schools in the United States and foreign institutions of American origin.\nInternational Baccalaureate"
   },
   {
-   "id": "1567",
+   "id": "1569",
    "title": "Our College: Affiliations & Accreditations",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/affiliations-accreditations",
    "source": "website",
@@ -12546,7 +12562,7 @@
    "text": "The International Baccalaureate is a non-profit educational foundation offering four programmes of international education that develop the intellectual, personal, emotional and social skills needed to live, learn and work in a rapidly globalising world. Schools must be authorized by the IB Organization to offer any of the programmes. Learn more about the IB here.\nCambridge Assessment International Education\nCAIE is a provider of international qualifications, offering examinations and qualifications to 10,000 schools in more than 160 countries. Learn more about CAIE here.\nAssociation of China and Mongolia Int l Schools\nACAMIS is a non-profit association of over 50 international schools in eastern Asia with the aim to broaden education dimensions, advance professional growth, and promote international friendship within the participating schools through activities, events and competitions."
   },
   {
-   "id": "1568",
+   "id": "1570",
    "title": "Our College: Affiliations & Accreditations",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/affiliations-accreditations",
    "source": "website",
@@ -12554,7 +12570,7 @@
    "text": "Federation of British Int l Schools in Asia\nFOBISIA aims to promote a British style education system in schools throughout Asia, and gives students the opportunity for collaboration and friendly competition through its annual sporting and musical festivals.\nAffiliations &amp; Accreditations\nAssociation of China and Mongolia Int&#x27;l Schools\nFederation of British Int&#x27;l Schools in Asia"
   },
   {
-   "id": "1569",
+   "id": "1571",
    "title": "Our College: Air Quality Management",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/air-quality-management",
    "source": "website",
@@ -12562,7 +12578,7 @@
    "text": "Dulwich College Beijing Air Quality Management | AQI Policy | Dulwich College Beijing"
   },
   {
-   "id": "1570",
+   "id": "1572",
    "title": "Our College: College Development Plan",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/development-plan",
    "source": "website",
@@ -12570,7 +12586,7 @@
    "text": "College Development Plan | Dulwich College Beijing\nDulwich College Beijing Development Plan, strategic priorities for 2025-2026"
   },
   {
-   "id": "1571",
+   "id": "1573",
    "title": "Our College: Dulwich Difference",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/dulwich-difference",
    "source": "website",
@@ -12578,7 +12594,7 @@
    "text": "Dulwich Difference | Dulwich College Beijing Dulwich Difference\nLearning Beyond the Classroom\nStudents are empowered to pursue passion-driven, real-world learning experiences beyond the classroom that nurture curiosity, character, and global citizenship.\nSustainability & Global Citizenship\n5 Educational Pillars for Holistic Development\nFive Educational Pillars form a holistic and experiential learning for students: Academic, Sport, The Art, Global Citizenship, and Learning Beyond the Classroom\nSustainability &amp; Global Citizenship"
   },
   {
-   "id": "1572",
+   "id": "1574",
    "title": "Our College: School Environment & Facilities",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/facilities",
    "source": "website",
@@ -12586,7 +12602,7 @@
    "text": "International School Facilities | Dulwich College Beijing\nSchool Environment & Facilities\nSchool Environment &amp; Facilities"
   },
   {
-   "id": "1573",
+   "id": "1575",
    "title": "Our College: From our Head of College",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/from-head-of-college",
    "source": "website",
@@ -12594,7 +12610,7 @@
    "text": "Our Head of Dulwich College Beijing | Dulwich College Beijing"
   },
   {
-   "id": "1574",
+   "id": "1576",
    "title": "Our College: Governance",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/governance",
    "source": "website",
@@ -12602,7 +12618,7 @@
    "text": "Governance | Dulwich College Beijing"
   },
   {
-   "id": "1575",
+   "id": "1577",
    "title": "Our College: Safeguarding",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/safeguarding",
    "source": "website",
@@ -12610,7 +12626,7 @@
    "text": "Safeguarding | Dulwich College International | Dulwich College Beijing\nEiM 2026-27 Safeguarding Policy"
   },
   {
-   "id": "1576",
+   "id": "1578",
    "title": "Our College: School Heritage",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/school-heritage",
    "source": "website",
@@ -12618,7 +12634,7 @@
    "text": "Beijing International School Heritage | Dulwich College Beijing"
   },
   {
-   "id": "1577",
+   "id": "1579",
    "title": "Our College: University Matriculation",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/university-matriculation",
    "source": "website",
@@ -12626,7 +12642,7 @@
    "text": "University Matriculation | Dulwich College Beijing University Matriculation\nUniversity and Careers Counselling"
   },
   {
-   "id": "1578",
+   "id": "1580",
    "title": "Our College: Vision & Values",
    "url": "https://beijing.dulwich.org/why-dulwich/our-college/vision-and-values",
    "source": "website",
@@ -12634,7 +12650,7 @@
    "text": "Vision & Values | Dulwich College Beijing\nOur definition of global citizenship underpins our mission to ‘Live Worldwise’. We embrace intercultural learning, both inside and beyond the classroom.\nExplore Sustainability & Global Citizenship at DCB\nTrip to Africa and Yunnan Province, China, 2019\nSDG Club at Founder&#x27;s Day 2019"
   },
   {
-   "id": "1579",
+   "id": "1581",
    "title": "Core Curriculum: DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks",
    "source": "website",
@@ -12642,7 +12658,7 @@
    "text": "DUCKS Kindergarten for Students Ages 2 to 7 | Dulwich College Beijing\nWe know every child and understand that they are unique through careful observation, assessment, and active listening. Our educators connect deeply with each learner. We build strong, responsive relationships with families that support wellbeing and foster a sense of security. Daily care routines and meaningful interactions engage, respond to, and nurture each child’s unique needs. Read more about our structure and curriculum."
   },
   {
-   "id": "1580",
+   "id": "1582",
    "title": "Core Curriculum: DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks",
    "source": "website",
@@ -12650,7 +12666,7 @@
    "text": "We build strong foundations for learning through play-based, inquiry-led experiences that foster independence, curiosity, and joy. Children develop key skills in language, literacy, numeracy, and physical development through personalised, child-initiated learning. At an early age, we nurture digital literacy, leadership , global citizenship and a sense of awe and wonder about the world. Our House System helps create a sense of belonging. Through DCB values and personalised social emotional care, we nurture a holistic learning environment."
   },
   {
-   "id": "1581",
+   "id": "1583",
    "title": "Core Curriculum: DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks",
    "source": "website",
@@ -12658,7 +12674,7 @@
    "text": "We create inspiring indoor and outdoor spaces to encourage exploration and adventure, fostering independence, curiosity, and a sense of belonging. Our indoor environments cultivate creativity through flexible multi-purpose spaces, the use of natural materials, and dedicated areas showcasing visible learning. Outdoors, children explore, take risks, and connect with nature through play, problem-solving skills, collaboration, and a love for the natural world.\nYou are part of your child’s learning journey. We celebrate every family’s culture and context. Volunteering, and supported learning at home are encouraged for a collaborative approach. Through strong parent engagement and community building activities, parents remain involved in their child’s learning.\nWhat Makes Us Happy at DCB\nDiscover how students flourish through learning, creativity, and friendship.\nAiden C’s Journey of Growth"
   },
   {
-   "id": "1582",
+   "id": "1584",
    "title": "Core Curriculum: DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks",
    "source": "website",
@@ -12666,7 +12682,7 @@
    "text": "A curious, driven student thriving through holistic learning and a love for discovery.\nMeet Kayla, Andrea and Seán\nCuriosity, imagination, and friendship come alive in the joyful early years at DCB.\nYoung student learning with a teacher\nYoung students reading in the library\nDUCKS parent and student on sports day\nWhat makes us happy at DUCKS\nEngaging learning at DUCKS"
   },
   {
-   "id": "1583",
+   "id": "1585",
    "title": "Core Curriculum: Explore DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks/explore-ducks",
    "source": "website",
@@ -12674,7 +12690,7 @@
    "text": "Explore DUCKS | Early Years and Key Stage 1 | Dulwich College Beijing\nDUCKS Beijing is a dual language infant school that offers children learning experiences within a translanguaging environment. Even our youngest learners can make a difference. For EAL students in need of language support, our teaching staff provide personalised support.\nThrough initiatives like the DUCKS School Council and Playground Pals , children learn to be confident, share ideas, lead games, and take care of their school community.\nDCB Values are a part of who we are. Through the Values Song and special characters, we introduce age-appropriate goals, helping children become confident, resilient, care for others, practice empathy and responsibility to understand their role in a bigger world.\nLearn more about DCB values\nOur DUCKS House System gives every student a team to belong to from their very first day."
   },
   {
-   "id": "1584",
+   "id": "1586",
    "title": "Core Curriculum: Explore DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks/explore-ducks",
    "source": "website",
@@ -12682,7 +12698,7 @@
    "text": "Through friendly competitions, celebrations, and collaborative activities, students build friendships across year groups and experience the joy of shared achievements. Click here to learn about our DUCKS House System.\nClick here to learn about our DUCKS House System\nAt DUCKS, we partner with parents through open, respectful communication. We celebrate every family’s culture and context. We engage families in their child’s learning, encourage volunteering, and supported learning at home for a collaborative approach.\nLearn about our Parent community\nSports is one of the five essential pillars of holistic learning at Dulwich College Beijing, offering a wealth of benefits. Heart-racing events such as Sports Day are filled with fun, perseverance, and teamwork, as students show their competitive yet friendly spirit for all to see.\nWatch our DUCKS Sports Day Video\nVisual and Performing Arts"
   },
   {
-   "id": "1585",
+   "id": "1587",
    "title": "Core Curriculum: Explore DUCKS",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/ducks/explore-ducks",
    "source": "website",
@@ -12690,7 +12706,7 @@
    "text": "At DUCKS, the visual and performing arts experience is a series of mini journeys that nurture a love for the arts, develop skills applicable beyond school, foster collaboration with peers and inspiring future generations of young artists.\nLearn more about our Visual and Performing Arts .\nWatch our DUCKS perform The Big Sing!\nDesigned to spark curiosity and exploration in our youngest learners, our school spaces embody DUCKS’ philosophy that the environment is the “third teacher.” The natural, engaging settings foster play-based inquiry and essential early learning skills, such as independence, creativity, and collaboration.\nLearn more about our facilities"
   },
   {
-   "id": "1586",
+   "id": "1588",
    "title": "Core Curriculum: International Baccalaureate Diploma Programme (IBDP)",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/international-baccalaureate-diploma-programme",
    "source": "website",
@@ -12698,7 +12714,7 @@
    "text": "International Baccalaureate Diploma Programme (IBDP) | Dulwich College Beijing International Baccalaureate Diploma Programme (IBDP)"
   },
   {
-   "id": "1587",
+   "id": "1589",
    "title": "Core Curriculum: Junior School",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/junior-school",
    "source": "website",
@@ -12706,7 +12722,7 @@
    "text": "International Junior School for Students Ages 7 to 11 | Dulwich College Beijing\nOutstanding Academic Results: IGCSE and IB Diploma\nVisual and Performing Arts\nSustainability & Global Citizenship\nExplore creativity, pursue interests and satisfy intellectual curiosity outside the classroom.\nStudent wellbeing is of the highest priority at Dulwich College Beijing and we are proud to offer a range of programmes that support students in their daily lives.\nHow we practise Wellbeing at Junior School\nOur facilities were built with intention and with our students in mind.\nRead More: Junior School news\nSustainability &amp; Global Citizenship"
   },
   {
-   "id": "1588",
+   "id": "1590",
    "title": "Core Curriculum: Senior School",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/senior-school",
    "source": "website",
@@ -12714,7 +12730,7 @@
    "text": "Senior School Education in China | Dulwich College Beijing\n\"Here in the Senior School at Dulwich College Beijing, we celebrate every student as they make the most of all that DCB offers while paving their own paths toward their future aspirations and their best fit universities. Our students’ individuality shines through in their stories of dedication, resilience, hard work, and courage – qualities that enrich our community every day. I’m constantly inspired by what they achieve, and I warmly invite families to come meet us and experience these stories firsthand. Come and visit our beautiful campus in person or, if you’re abroad, get to know our school better with our virtual tour . Our students and staff will be delighted to welcome you.\"\n-- Clare Anderson-Au, Head of Senior School\nVideo about graduates’ advice: Hear more stories about how DCB empowers our students here."
   },
   {
-   "id": "1589",
+   "id": "1591",
    "title": "Core Curriculum: Senior School",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/senior-school",
    "source": "website",
@@ -12722,7 +12738,7 @@
    "text": "Explore creativity, pursue interests and satisfy intellectual curiosity outside the classroom.\nSE21, our STEAM curriculum\nDual Pathways (KS5) IGCSE (KS4) Holistic Learning\nUniversity and Careers Counselling\nThrough our unique and extensive University and Careers Counselling (UCC) programme, our students pursue the university, college, or career pathway that best fit their interests and goals. We believe that student success inside and outside of the classroom is rooted in a student’s ability to exhibit resilience and flexibility in an ever-changing world.\nLearn more about our unique university and careers counselling programme and how our excellent Counsellors guide our students to find their best fit schools here .\nHighly Qualified, Globally Experienced Teachers"
   },
   {
-   "id": "1590",
+   "id": "1592",
    "title": "Core Curriculum: Senior School",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/senior-school",
    "source": "website",
@@ -12730,7 +12746,7 @@
    "text": "DCB teachers are specialists with a passion for teaching and learning, and a deep belief that students truly do come first. Our pastoral teams work tirelessly to ensure that every student feels a genuine sense of belonging – and it shows, for our students are our best ambassadors. Their spirit, fun, and commitment to DCB make the Senior School a truly special place to be.\nAll of our teachers hold either a Qualified Teacher Status (QTS) or a Postgraduate Certificate in Education (PGCE) teaching qualification. Their professional expertise ensures the highest standards in the classroom. Learn more about our teachers here .\nSchool Environment & Facilities\nOur International School facilities provide an environment designed to nurture the intellectual, physical, social and emotional development of our students.\nApply Book a tour Send a message\nHead of Senior School Clare Anderson-Au"
   },
   {
-   "id": "1591",
+   "id": "1593",
    "title": "Core Curriculum: Senior School",
    "url": "https://beijing.dulwich.org/learning/core-curriculum/senior-school",
    "source": "website",
@@ -12738,7 +12754,7 @@
    "text": "Class of 2026 university offers\nSenior School science class\nSchool Environment &amp; Facilities"
   },
   {
-   "id": "1592",
+   "id": "1594",
    "title": "5 Educational Pillars for Holistic Development",
    "url": "https://beijing.dulwich.org/learning/educational-pillars",
    "source": "website",
@@ -12746,7 +12762,7 @@
    "text": "5 Pillars of Holistic Development | Dulwich College Beijing\n5 Educational Pillars for Holistic Development\nWe offer a broad and rigorous curriculum based on DCB’s learning principles enabling students to acquire, knowledge, conceptual understanding, skills, and attitudes.\nWe offer a programme that provides experiences in individual and team sports in Junior School leading to ongoing participation and competition in Senior School.\nOur music and drama after-school activities, events and productions provide students with creative experiences beyond the academic Arts programme.\nOur Global Citizenship definition introduces our ambition to help students grow their personal global citizenship. We define global citizenship as:\nConnect, Care, Act: We are on a journey to connect with, care about and act for people and our world.\nLearning Beyond the Classroom"
   },
   {
-   "id": "1593",
+   "id": "1595",
    "title": "5 Educational Pillars for Holistic Development",
    "url": "https://beijing.dulwich.org/learning/educational-pillars",
    "source": "website",
@@ -12754,7 +12770,7 @@
    "text": "Students at DCB enjoy a range of after-school and co-curricular activities , competitions, and enrichment opportunities where they can follow their passions. Across a variety of programmes, from the ISA-award-winning initiative Worldwise Academy to the International Partnership Initiative MOU with the University of Notre Dame, we are supported by our resourceful and committed community to create opportunities for students to explore the continued and real-world learning experiences outside of the classroom.\n5 key educational pillars - academics, sports, arts, global citizenship, &amp; beyond-class learning"
   },
   {
-   "id": "1594",
+   "id": "1596",
    "title": "Holistic Education: Co-Curricular Activities",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities",
    "source": "website",
@@ -12762,7 +12778,7 @@
    "text": "Co-Curricular Activities | Dulwich College Beijing\nEnvironmental sustainability\nInteract, DCB’s biggest Community Service organisation\nOrchestra, band, choir of varying levels\nWork with students with visual impairments\nOur alumni share insights on how their extracurricular activities brought them a sense of belonging"
   },
   {
-   "id": "1595",
+   "id": "1597",
    "title": "Holistic Education: DCB Radio Rides the Airwaves",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities/dcb-radio-rides-the-airwaves",
    "source": "website",
@@ -12770,7 +12786,7 @@
    "text": "DCB Radio Rides the Airwaves | Dulwich College Beijing\nDCB Radio Rides the Airwaves"
   },
   {
-   "id": "1596",
+   "id": "1598",
    "title": "Holistic Education: Dulwich Community Programmes",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities/dulwich-community-programmes",
    "source": "website",
@@ -12778,7 +12794,7 @@
    "text": "Dulwich Community Programmes | Dulwich College Beijing\nDulwich Community Programmes"
   },
   {
-   "id": "1597",
+   "id": "1599",
    "title": "Holistic Education: Interact Club",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities/interact-club",
    "source": "website",
@@ -12786,7 +12802,7 @@
    "text": "Interact Club | Dulwich College Beijing"
   },
   {
-   "id": "1598",
+   "id": "1600",
    "title": "Holistic Education: Learning by Leading",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities/learning-by-leading",
    "source": "website",
@@ -12794,7 +12810,7 @@
    "text": "Learning by Leading: Model United Nations at Dulwich | Dulwich College Beijing"
   },
   {
-   "id": "1599",
+   "id": "1601",
    "title": "Holistic Education: Spotlight on Maths",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities/spotlight-on-maths",
    "source": "website",
@@ -12802,7 +12818,7 @@
    "text": "Spotlight on Maths | Dulwich College Beijing"
   },
   {
-   "id": "1600",
+   "id": "1602",
    "title": "Holistic Education: The Creative Curriculum",
    "url": "https://beijing.dulwich.org/learning/holistic-education/co-curricular-activities/transforming-homework",
    "source": "website",
@@ -12810,7 +12826,7 @@
    "text": "The Creative Curriculum | Dulwich College Beijing"
   },
   {
-   "id": "1601",
+   "id": "1603",
    "title": "Holistic Education: Ignite: Switzerland",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme",
    "source": "website",
@@ -12818,7 +12834,7 @@
    "text": "Ignite Residential Programme | Unique Education Experience | Dulwich College Beijing\nA unique overseas residential experience that fosters self-confidence, independence and a sense of community.\nSeasonal Sport and Activity Programme\nThere will be a wide variety of sports and activities on offer throughout the year allowing students the opportunity to discover many different activities and to acquire a growing range of skills and experiences. Fun packed weekends are in store!\nThe sport programme has been developed around the seasons as the weather will dictate what we can do safely.\nRock and Water Terms : Students engage in a varitey of indoor and outdoor sports on our campus.\nSnow Terms: This is very much the ‘snow’ term. Students engage in indoor sports as a part of their evening programme as well as optional strength and conditioning for alpine sports."
   },
   {
-   "id": "1602",
+   "id": "1604",
    "title": "Holistic Education: Ignite: Switzerland",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme",
    "source": "website",
@@ -12826,7 +12842,7 @@
    "text": "Weekend Expeditions: Expeditions are an integral part of every student's life at Ignite: Switzerland, and a key element in what makes it unique. Our aim through the expedition programme is to use the outdoors as a vehicle to both develop and educate students: genuine outdoor education through authentic adventure.\nAt Ignite: Switzerland the natural environment will impact positively on student health and wellbeing.\nWellbeing integrates five elements: Emotional, Academic, Social, Physical Health, and Mental Health. The Wellbeing Curriculum is based around these five pillars and aims to support and enhance the wellbeing of the whole community. The programme includes a taught Health and Wellbeing course for all students, which is supplemented by additional student events and experiences.\nHead of Ignite: Switzerland and Head of Boarding"
   },
   {
-   "id": "1603",
+   "id": "1605",
    "title": "Holistic Education: Ignite: Switzerland",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme",
    "source": "website",
@@ -12834,7 +12850,7 @@
    "text": "P draig comes from a background of Outdoor Education and Pastoral care. Having worked in the outdoor industry P draig then did a degree in Geography before undertaking his PGCSE at Cambridge University. P draig then went on to complete a Master's in Education at Cambridge with a focus on learning outside the classroom. Having worked in leadership positions in international schools in Kenya, Jordan, Panama, South Korea and Japan, P draig leads the Ignite programme with a wealth of experience. His aim is to always put students first with a focus on making the Ignite experience a once in a lifetime opportunity for them. Academic Interests include positive psychology and coaching and incorporating these into student leadership, accomplishment, and wellbeing. P draig enjoys trail running, biking, snowboarding and being outdoors in his time off."
   },
   {
-   "id": "1604",
+   "id": "1606",
    "title": "Holistic Education: Ignite: Switzerland Boarding",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-boarding",
    "source": "website",
@@ -12842,7 +12858,7 @@
    "text": "Ignite: Switzerland Boarding | Dulwich College Beijing\nIgnite: Switzerland Boarding"
   },
   {
-   "id": "1605",
+   "id": "1607",
    "title": "Holistic Education: Ignite: Switzerland Electives",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-electives",
    "source": "website",
@@ -12850,7 +12866,7 @@
    "text": "Ignite: Switzerland Electives | Dulwich College Beijing\nIgnite: Switzerland Electives"
   },
   {
-   "id": "1606",
+   "id": "1608",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12858,7 +12874,7 @@
    "text": "Ignite: Switzerland FAQs | Dulwich College Beijing\nIgnite: Switzerland Handbook\nHow do we apply for Ignite: Switzerland?\nOnce applications are open with the school for the programme, students in the participating year groups will have received a secure Microsoft Forms link in their school email inbox. Should they choose to apply, parents will receive a confirmation email when the application has been submitted.\nParents will also be informed that applications are opened through official school communication channels. We would encourage parents to discuss with their child regarding the suitability of the programme for their child's student journey.\nWhat does the application process look like?"
   },
   {
-   "id": "1607",
+   "id": "1609",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12866,7 +12882,7 @@
    "text": "The application is a series of open-ended personal essay questions for your child to complete. Once the application is submitted, the Ignite: Switzerland admissions team will review applications collectively. Parents will then receive a contract to ocnfirm their child's participation in the programme.\nWhen applying, how do students choose between Rock, Snow, and Water terms?\nEach term offers a different environmental context and experience, but all deliver the same academic structure, level of support, and overall learning outcomes. When choosing a term, families may wish to consider your child’s interest, and what environment will most excite and motivate them.\nIn the application process, students select their top two preferences. Applications are reviewed collectively to ensure a fair and considered process.\nWhere is the programme held?"
   },
   {
-   "id": "1608",
+   "id": "1610",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12874,7 +12890,7 @@
    "text": "The Ignite: Switzerland programme is hosted at Hochalpines Institut Ftan (HIF), part of the Education in Motion (EiM) family of schools. HIF is rooted in over 200 years of educational tradition and blends regional heritage with a global future. It is a co-educational day and boarding school for 12 – 18 year olds that offers both the Swiss Matura and A Levels to students from the region and internationally. Students from the Ignite programme will have opportunities to connect with the HIF community through different school activities.\nHochAlpines Institut Ftan (HIF)\nAddress: Chalchera 154, 7551 Ftan, Switzerland\nContact: [email protected]\nIs the flight cost included in the fee?\nFlights are not included in the fee for Ignite: Switzerland. Parents will need to pay for the flight separately. Your child’s College will organise the flight and invoice you.\nHow is the visa organised?"
   },
   {
-   "id": "1609",
+   "id": "1611",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12882,7 +12898,7 @@
    "text": "Obtaining the appropriate visa is a parental responsibility but your College will give advice. If your child’s passport requires a visa, you will need to apply for the Schengen visa which allows your child to study temporarily in Switzerland and the Schengen Area for up to 90 days in a 180-day period.\nFor travel to Switzerland in 2026, visa-exempt travelers (e.g., US, UK, Canada, Australia) must register with ETIAS online before traveling, starting in late 2026. Information on ETIAS here\nDoes my child need a visa?\nPlease consult the following link to check if you require a Visa or not:​\nOverview of ID and visa provisions according to nationality (Annex CH-1, List 1)*​"
   },
   {
-   "id": "1610",
+   "id": "1612",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12890,7 +12906,7 @@
    "text": "​Passport holders which do not have to apply for a visa are permitted to travel freely to and inside of the Schengen Area but must apply for a ETIAS online before starting travelling. The length of stay is limited to 90 days within six months.\nFor the Year 9 programme, can my child stay in Switzerland longer than 90 days?"
   },
   {
-   "id": "1611",
+   "id": "1613",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12898,7 +12914,7 @@
    "text": "In short, no. It is very difficult to stay in Switzerland longer than 90 days within a 180 day period. If you are looking for an extension of your child’s Short-Stay Schengen Visa, you will need to prove an extension is required due to extraordinary circumstances . If you are looking for a Long-Stay Swiss Visa, also known as a National Visa or a D-Visa, you must prove that you have direct family already living in Switzerland, or that you have a study offer longer than 90 days. These visas are offered to those looking to study, work or live in Switzerland long-term, after which you must apply for a residence permit.\nHow will my child get to Switzerland?\nYour child will be accompanied by a chaperone from their College.\nWhen should I apply for a visa?"
   },
   {
-   "id": "1612",
+   "id": "1614",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12906,7 +12922,7 @@
    "text": "6 months - 15 days prior to your trip. It is recommended to apply 4 weeks before your trip. Processing times depend on the embassy, consulate or third party that is processing your application. The legal processing time for a Schengen visa is 15 calendar days. In so me cases, you can receive an answer earlier. However, in extraordinary cases this period may extend from 30 to 60 days.\nWill my child have the opportunity to travel in Switzerland?\nAn integral part of the programme is the opportunity to get to see and embrace cultural aspects of the Lower Engadin valley and its surroundings.\nCan I collect my child at the end of the Ignite: Switzerland experience so we can holiday in Europe?"
   },
   {
-   "id": "1613",
+   "id": "1615",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12914,7 +12930,7 @@
    "text": "You must pre-arrange picking up your child with the Head of Ignite: Switzerland who can be contacted on ( [email protected] ). You may holiday in Europe at the end of the term, however, y ou will be responsible for calculating the time your child has left on their Schengen visa, if relevant, and you must be careful to comply with the immigration laws in place .\nIf I do not wish to collect my child, how will they get back?\nYour child will be accompanied back by a chaperone from their College.\nMy child’s learning looks different from their current school, will they need to catch up on work when they return?"
   },
   {
-   "id": "1614",
+   "id": "1616",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12922,7 +12938,7 @@
    "text": "The Ignite: Switzerland programme has been designed to ensure that there will be very little content missed and the dynamic learning environment at Ignite will enable them to thrive when they return. Should your child require support, they will be supported upon their return to their College, if necessary.\nWill there be time in the evening for my child to do extra study?\nYour child will be very busy with the Ignite: Switzerland curriculum, which includes and extensive evening programme where study time is built in.The programme has been designed to ensure that students are broadening and deepening the skills required for their studies, and beyond.\nWill my child receive English as a Second Language lessons?"
   },
   {
-   "id": "1615",
+   "id": "1617",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12930,7 +12946,7 @@
    "text": "Before your child arrives in Switzerland, all information relating to their language ability will be shared. This will enable us to put your child into the right English group. We have a personalised approach so that each child’s learning pathway is paved just right.\nWill the teachers understand and get to know my child?\nEven though your child is only with us for the duration of the programme, we will get to know your child well. As this is a boarding environment, staff will get to know your child in the classroom as well as out of it. They will be with your child at weekends, after school and in the dining room. It is important to us that your child will feel completely at home when enjoying the Ignite: Switzerland experience.\nAre the teaching staff qualified?"
   },
   {
-   "id": "1616",
+   "id": "1618",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12938,7 +12954,7 @@
    "text": "Yes, all teaching staff are qualified and experienced. Much of the curriculum taught with Ignite: Switzerland programme is similar to that of your child’s College; iGCSE is currently taught at HochAlpines Institut Ftan so the teachers are fully equipped to support your child’s academic career.\nWill there be a strong focus on academics like there is at my child’s current school?"
   },
   {
-   "id": "1617",
+   "id": "1619",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12946,7 +12962,7 @@
    "text": "Not only has Ignite: Switzerland paid close attention to building an academic programme that is comparable to the curriculum at your child’s current school but the boarding element of this programme will aid in the development of certain home skills that are conducive to successful academic study. Your child will be required to adhere to a strict time schedule that organises a healthy balance of free time and study time which culminates more core curriculum time at HIF. This environment teaches your child routine and time management.\nWhat are the extra benefits of my child boarding?"
   },
   {
-   "id": "1618",
+   "id": "1620",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12954,7 +12970,7 @@
    "text": "A boarding environment allows your child to learn beyond the classroom. They will learn to be more independent and responsible. Through following the curated time schedule set out for your child, they will be able to experience a balanced routine of study time and free time. They will need to learn how to time manage wisely with the plethora of curricular and extracurricular activities they have at their disposal. If your child is studying English as a second language, they will be in an environment that exposes them to English inside and outside of the classroom.\nWill my child be able to stay in touch with us?"
   },
   {
-   "id": "1619",
+   "id": "1621",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12962,7 +12978,7 @@
    "text": "Yes. Students have regular opportunities to communicate with home, while also being encouraged to be present and engaged in their experience. A balanced approach to device use supports both connection with family and meaningful engagement in daily life. We also have a dedicated Class Dojo classroom with photographs and videos of the week’s activities that will be updated regularly for parents to see so parents can feel part of the experience too.\nWhat happens if my child wishes to come home?\nYour child will be away from home- they will inevitably get homesick. You can help your child by reassuring them that this is normal. We will have staff on hand to help them through those difficult times. It will be important for you, as parents, to support us in helping your child work through these emotions."
   },
   {
-   "id": "1620",
+   "id": "1622",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12970,7 +12986,7 @@
    "text": "Parents are asked not to visit whilst their child is at the school as it can be unsettling for the child. Also, part of going away on this experience is to gain independence, self-reliance and resilience. Parents may, however, pre-arrange with the Head of Ignite: Switzerland ( [email protected] ) regarding picking up your child at the end of the programme.\nCan my child’s birthday be celebrated whilst they are in Switzerland?\nIf your child’s birthday is during their time on the Ignite: Switzerland programme, it will be celebrated and we will help them feel special for the day.\nHow do I contact my child in an emergency?\nYou may email [email protected] which is the contact email for boarding at HIF. All contact details for the school and the staff will also be in the Boarding Handbook that will be given to you before your child leaves for Switzerland."
   },
   {
-   "id": "1621",
+   "id": "1623",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12978,7 +12994,7 @@
    "text": "How will I know what my child is doing on a daily basis?\nTo help you feel connected, we have a dedicated Class Dojo classroom with photographs and videos of the week’s activities that will be updated regularly for parents to see. We will upload as many photos and videos as possible so you can feel that you are part of the experience too.\nDo I need to still pay for my child’s place at his/her college?\nFor the Year 8 programme, you will need to pay for your child's place at their college.\nFor the Year 9 programme, you will not need to pay for your child’s place at their College. You will pay fees directly to HIF for your child’s term with Ignite: Switzerland.\nWill I lose my child’s place at their college if they go to Ignite: Switzerland for one term?\nNo, your child’s place will be kept at their College so they can return to their College after the Ignite: Switzerland experience."
   },
   {
-   "id": "1622",
+   "id": "1624",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12986,7 +13002,7 @@
    "text": "How do I pay the fees for the Ignite: Switzerland programme?\nOnce your child has completed their application process and been offered a place, you will be given the details fee payment for the Ignite programme.\nWhat is included in the Ignite: Switzerland fee?\nEducation, boarding and food is included in the fee. This also covers excursions. Parents will have to pay separately for insurance, flights and any pocket money required by your child.\nWhat is the medical provision like?\nSwitzerland is renowned for its excellent medical training and hospitals, utilising the latest technologies, guaranteeing quality care that is recognised throughout the world. We are lucky to work in close proximity with the local doctor, and are able to care for our students in a prompt and timely fashion."
   },
   {
-   "id": "1623",
+   "id": "1625",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -12994,7 +13010,7 @@
    "text": "I pay my fees annually so I can benefit from the 5% discount, will this still be available if my child goes to Ignite: Switzerland?\nIf you attend a Dulwich College International in China you can still benefit from this discount. However, the 5% annual fee discount will not apply outside China.\nWill you contact me if there is a medical issue?\nWe will let you know if your child requires any medical treatment.\nWhat happens if there is a medical emergency?\nFortunately, Switzerland has an excellent healthcare system so your child will be well looked after. If there is a medical emergency, we will contact you immediately and keep you updated so you know what is happening. Our staff are very experienced and will look after your child.\nIs there a school counsellor?\nIf you child requires counsellor support we will coordinate with you and their Home college to arrange this."
   },
   {
-   "id": "1624",
+   "id": "1626",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -13002,7 +13018,7 @@
    "text": "How safe is it at the school?\nOur primary responsibility is to keep your child safe; as a result, our campus is fitted with a number of CCTV cameras and alarms.\nDo I need to take out any travel insurance?\nIt is mandatory to have travel insurance as this covers health insurance as well. Switzerland has excellent medical care, but it is expensive. Switzerland is part of the Schengen Zone. As such, your travel insurance for Switzerland has to comply with Schengen Visa insurance requirements , meaning:\nIt must cover at least 30,000 for medical treatment and evacuation.\nIt must be valid through the entire Schengen Zone.\nIt must be valid through the entire duration of your trip to Switzerland or the Schengen Zone.\nCan my child’s special dietary requirements be met?"
   },
   {
-   "id": "1625",
+   "id": "1627",
    "title": "Holistic Education: Ignite: Switzerland FAQs",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-faqs",
    "source": "website",
@@ -13010,7 +13026,7 @@
    "text": "Before your child arrives in Switzerland, you will be asked to provide all important health information for your child. Our chef is used to providing specialist meals for students at the school already. Every care will be taken to meet the needs of your child.\nHow many meals a day will my child get?\nYour child will receive 3 meals a day. Healthy snacks are also available throughout the day."
   },
   {
-   "id": "1626",
+   "id": "1628",
    "title": "Holistic Education: Ignite: Switzerland Handbook",
    "url": "https://beijing.dulwich.org/learning/holistic-education/ignite-switzerland-programme/ignite-switzerland-handbook",
    "source": "website",
@@ -13018,7 +13034,7 @@
    "text": "Ignite: Switzerland Handbook | Dulwich College Beijing Ignite: Switzerland Handbook"
   },
   {
-   "id": "1627",
+   "id": "1629",
    "title": "Holistic Education: Mandarin at Dulwich College Beijing: Building Bridges to the World",
    "url": "https://beijing.dulwich.org/learning/holistic-education/mandarin",
    "source": "website",
@@ -13026,7 +13042,7 @@
    "text": "Mandarin at Dulwich College Beijing | Dulwich College Beijing\nMandarin at Dulwich College Beijing: Building Bridges to the World\nChinese culture activities\nChinese culture and language learning"
   },
   {
-   "id": "1628",
+   "id": "1630",
    "title": "Holistic Education: Physical Education (Sports)",
    "url": "https://beijing.dulwich.org/learning/holistic-education/sports",
    "source": "website",
@@ -13034,7 +13050,7 @@
    "text": "Physical Education in International School - Dulwich Beijing | Dulwich College Beijing\nPhysical Education (Sports)\nExplore the Latest Sports News\nStudents playing tennis, swimming, and soccer, part of sports offered at Dulwich College Beijing\nStudents cheering in sports team, rugby tackle, badminton play at Dulwich College Beijing.\n4-tiered progressive pathway in Dulwich College Beijing&#x27;s sports education programme.\nStudents at Dulwich Olympiad: Swimming pool from 2019, soccer team in gear, students chasing soccer"
   },
   {
-   "id": "1629",
+   "id": "1631",
    "title": "Holistic Education: STEM / SE21",
    "url": "https://beijing.dulwich.org/learning/holistic-education/stem-se21",
    "source": "website",
@@ -13042,7 +13058,7 @@
    "text": "STEAM / SE21 | Dulwich College International | Dulwich College Beijing"
   },
   {
-   "id": "1630",
+   "id": "1632",
    "title": "Holistic Education: Student Leadership",
    "url": "https://beijing.dulwich.org/learning/holistic-education/student-leadership",
    "source": "website",
@@ -13050,7 +13066,7 @@
    "text": "Student Leadership | Dulwich College International | Dulwich College Beijing Student Leadership\nStudent Leadership Conference"
   },
   {
-   "id": "1631",
+   "id": "1633",
    "title": "Holistic Education: Sustainability & Global Citizenship",
    "url": "https://beijing.dulwich.org/learning/holistic-education/sustainability-and-global-citizenship",
    "source": "website",
@@ -13058,7 +13074,7 @@
    "text": "Sustainability & Global Citizenship | Dulwich College Beijing\nSustainability & Global Citizenship\nDCB has made significant strides toward reducing its environmental impact through various initiatives and innovations.\nSustainability Achievements and Innovations\nGlobal Citizenship in Action at our School\nEmpower students to create innovative solutions to global challenges.\nDUCKS used sustainable materials to make creative artworks.\nDCB celebrates Halloween and various STEM events.\nDulwich College Beijing celebrates Pink Week 2022.\nTraditional Chinese cultural sessions for culture learning.\nActions taken for connecting, caring and making a positive impact\nCheck out how our DUCKS get creative and be more sustainable.\nLearn to adapt, grow, contribute and live Worldwise.\nSenior School Global Goals team and key things achieved.\nStudent initiatives that engage and develop leaders."
   },
   {
-   "id": "1632",
+   "id": "1634",
    "title": "Holistic Education: Sustainability & Global Citizenship",
    "url": "https://beijing.dulwich.org/learning/holistic-education/sustainability-and-global-citizenship",
    "source": "website",
@@ -13066,7 +13082,7 @@
    "text": "Connecting Through Culture & Environment.\nDCB Year 4 Student Wins 9th Dulwich Photo Competition!\nCongratulations to our SENIA World Changer Awardees, Project Visionary!\nLive Worldwise: A Look Back on DCB's Global Citizenship Programmes in Term 1 2024\nThe Guizhou Connection: A Heartfelt Service Trip by DCB Students\nDCB Junior School holds a Dunhuang Mogao Caves cultural event\nJunior School’s productive team of budding journalists\nJunior School celebrates UN Chinese Language Day through artwork\nEarth Day 2022: Invest in Our Planet\nDIMUN XI, the Road to Resilient Recovery\nStudent-led House Garbage Sorting to address SDG#12\nCelebrating International Women’s Day\nLet’s talk about Global Goals at Dulwich College Beijing!\nDulwich College Beijing unveils its Global Citizenship statement\nEmpowering people to make their own changes\n\"No Carbon November\" is here!"
   },
   {
-   "id": "1633",
+   "id": "1635",
    "title": "Holistic Education: Sustainability & Global Citizenship",
    "url": "https://beijing.dulwich.org/learning/holistic-education/sustainability-and-global-citizenship",
    "source": "website",
@@ -13074,7 +13090,7 @@
    "text": "Noemi S: Reflecting on my Uganda trip with the UN Refugee Agency\nDeveloping sustainability and global literacy through education\nExplore the Latest Sustainability and Global Citizenship News\nSustainability &amp; Global Citizenship\nDulwich College Beijing Global Citizenship"
   },
   {
-   "id": "1634",
+   "id": "1636",
    "title": "Holistic Education: Visual and Performing Arts",
    "url": "https://beijing.dulwich.org/learning/holistic-education/visual-performing-arts",
    "source": "website",
@@ -13082,7 +13098,7 @@
    "text": "Visual and Performing Arts | Beijing | Dulwich College Beijing\nVisual and Performing Arts\nAt Dulwich College Beijing (DCB), the performing arts is a series of mini-journeys that nurture a love for the arts.\nAt DCB, Visual Art is a vibrant and integral part of our creative community. Through diverse mediums and innovative projects, we inspire a lifelong appreciation for art while fostering critical thinking, collaboration, and self-expression.\nAt DCB, there are dedicated music teachers in DUCKS, Junior School and Senior School. In regular music lessons, students have a chance to try out and learn different instruments as well as music composition. Facilities include large music rooms for classes and rehearsals, sound-insulated practice rooms for individuals and small groups, and two state-of-the-art theatres for rehearsals and performances."
   },
   {
-   "id": "1635",
+   "id": "1637",
    "title": "Holistic Education: Visual and Performing Arts",
    "url": "https://beijing.dulwich.org/learning/holistic-education/visual-performing-arts",
    "source": "website",
@@ -13090,7 +13106,7 @@
    "text": "Drama and musicals create some of the most memorable moments for students. There are stage productions such as those by individual year levels in DUCKS and in Junior School, as well as theatrical plays in Senior School. Two black box theatres provide the optimal space for lessons, workshops and rehearsals. Every year, there is an auditioned musical production in spring, alternating between Junior School and Senior School. The work ethics of students and staff culminate in entertaining performances of the highest calibre.\nAnything Goes, 2018 Seussical Jr, 2019 Annie Jr., 2021 Romeo and Juliet, 2022"
   },
   {
-   "id": "1636",
+   "id": "1638",
    "title": "Holistic Education: Visual and Performing Arts",
    "url": "https://beijing.dulwich.org/learning/holistic-education/visual-performing-arts",
    "source": "website",
@@ -13098,7 +13114,7 @@
    "text": "With a dedicated film curriculum, a green screen film studio and professional equipment, students are able to take this art to the next level, working in teams just as professionals would. From original fiction to public service announcements to school trips and events, our students are learning how to best use this important medium to communicate and tell stories.\nWith dedicated art rooms, art teachers and assistant art teachers in DUCKS, Junior School and Senior School, visual art displays have a dominating presence around campus. The extensive resources available allow students to exercise their creativity with a wide range of materials and media, working both individually and collaboratively. At DCB, art is not an isolated school subject. In fact, our Art in Hospital project was shortlisted for the International School Award 2019 in Community Initiative"
   },
   {
-   "id": "1637",
+   "id": "1639",
    "title": "Holistic Education: Visual and Performing Arts",
    "url": "https://beijing.dulwich.org/learning/holistic-education/visual-performing-arts",
    "source": "website",
@@ -13106,7 +13122,7 @@
    "text": "Explore the Latest Visual and Performing Arts News"
   },
   {
-   "id": "1638",
+   "id": "1640",
    "title": "Learning Beyond the Classroom",
    "url": "https://beijing.dulwich.org/learning/learning-beyond-the-classroom",
    "source": "website",
@@ -13114,7 +13130,7 @@
    "text": "Learning Beyond the Classroom | Dulwich College Beijing\nLearning Beyond the Classroom\nLearning Beyond the Classroom roadmap\nLearning beyond the classroom\nLearning beyond the classroom - Women&#x27;s Day, Dunhuang, Student Leadership Conference"
   },
   {
-   "id": "1639",
+   "id": "1641",
    "title": "Learning Principles and Education Philosophy",
    "url": "https://beijing.dulwich.org/learning/learning-principles",
    "source": "website",
@@ -13122,7 +13138,7 @@
    "text": "Our Learning Principles | Dulwich College Beijing\nLearning Principles and Education Philosophy"
   },
   {
-   "id": "1640",
+   "id": "1642",
    "title": "Learning Principles & Innovation",
    "url": "https://beijing.dulwich.org/learning/learning-principles-and-innovation",
    "source": "website",
@@ -13130,7 +13146,7 @@
    "text": "Learning Principles & Innovation | Dulwich College Beijing\nLearning Principles & Innovation\nLearning Principles and Education Philosophy\nAt each stage of students learning journey, we focus on providing purposeful, adaptable, and personalised learning in a collaborative and safe environment.\nThis helps us identify whether learning is truly challenging and whether student progress goes beyond the headline figures of IGCSE or IB attainment scores. These metrics can then be shared with students, and as such a Dulwich education will empower each student to move forward from their own starting point and reach personal targets that can be tracked and celebrated. Used alongside our ATL skills framework, these value-added tools become a powerful means to identify the progressive development of resilience and self-management essential for success in education and life"
   },
   {
-   "id": "1641",
+   "id": "1643",
    "title": "Learning Principles & Innovation",
    "url": "https://beijing.dulwich.org/learning/learning-principles-and-innovation",
    "source": "website",
@@ -13138,7 +13154,7 @@
    "text": "Learning Principles &amp; Innovation\nSenior and Junior students in STEM activities\nStudents using technology in learning"
   },
   {
-   "id": "1642",
+   "id": "1644",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13146,7 +13162,7 @@
    "text": "School Admissions | Dulwich College Beijing\nOpen Day Book a tour Virtual Tour\nYour browser does not support the video tag.\nEnquire Apply Now Leave a message\nNursery/Reception (ages 2 to 5)\nStudents applying for entry into Nursery and Reception must submit current and prior school records in English (if any). Students entering Nursery and Reception must be toilet trained. All applicants who meet the entry requirements will be invited to meet with our key academic staff in DUCKS in a group setting.\nYears 1 and 2 (ages 5 to 7)\nApplicants who meet the entry requirements will be invited to meet with key academic staff in DUCKS in a one-to-one setting’ to ‘Applicants who meet the entry requirements will be invited to meet with key academic staff in DUCKS in a group setting.\nJunior School (Years 3 to 6, ages 7 to 11)"
   },
   {
-   "id": "1643",
+   "id": "1645",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13154,7 +13170,7 @@
    "text": "Students applying for entry into Years 3 to 6 must submit last two years’ school reports. A Confidential Teacher Comment Report from the class teacher or Principal may also be required. Students all undertake entrance assessments to ensure they can access the curriculum. The assessment consists of verbal, quantitative and non-verbal assessments. Applicants will also complete a writing assignment as well as an interview with key academic staff in Junior School.\nSenior School (Years 7 to 13, ages 11 to 17)"
   },
   {
-   "id": "1644",
+   "id": "1646",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13162,7 +13178,7 @@
    "text": "Students applying for entry into Years 7 to 13 must submit last two years’ school reports. A Confidential Teacher Comment Report from the class teacher or Principal may also be required. Students will undertake entrance assessments to ensure they can access the curriculum. The assessment consists of computerized test including verbal, quantitative and non-verbal sections. Candidates will also complete a writing assignment. Candidates whose first language is not English will also take an English as an Additional Language assessment. All Senior School candidates will be interviewed by key and relevant academic staff as part of the admission process.\nApplications for enrolment into Year 11 are considered on a case-by-case basis and are typically not considered for Term 2 and 3, as current students will be on study leave for mock and final exams for a large portion of this period."
   },
   {
-   "id": "1645",
+   "id": "1647",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13170,7 +13186,7 @@
    "text": "The College will very rarely consider entry into Year 13. To be considered, students must be applying from a nearly identical IB programme and will be evaluated on a case-by-case basis.\nOnce all application materials have been submitted, as well as the completion of the necessary assessment and interview, the Admission Committee will review the student's application and inform parents of the admission decision. As DCB is a selective school, not all students who apply will be offered a place. We select students who appear to be most likely to succeed academically, socially, and emotionally.\nOverseas applicants may coordinate with their current school for arrangement of the entrance assessment, or our admissions department can arrange remote online testing and interview.\nTuition and Fee information"
   },
   {
-   "id": "1646",
+   "id": "1648",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13178,7 +13194,7 @@
    "text": "We enrol students who have met the entry requirements in accordance with the spaces available in the appropriate year level. If there are no available places, or the application is for a future academic year, students are placed on a waiting list. Priority will be given to the siblings of currently enrolled students and children transferring from another Dulwich College International school.\nWaiting lists are maintained for one academic year only.\nBus service is offered from many locations throughout the city. Annual fees for academic year 2026/2027 are RMB 17,520 (within Shunyi) and RMB 25,760 (downtown). Term fees for buses are RMB 6,100 (within Shunyi) and RMB 9,000 (downtown).\nThe school lunch programme provides students with a choice of bringing a lunch from home or paying for the lunch provided by Sodexo.\nThe maximum number in each class is as follows:"
   },
   {
-   "id": "1647",
+   "id": "1649",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13186,7 +13202,7 @@
    "text": "Nursery, Toddler, Reception – 20 children\nYear 3 to 11 – 22-24 students\nIB Diploma or A-level Qualifications (Year 12 and 13) – 14 students\nThe College reserves the right to increase the student number per class under special circumstances.\nAll students except Year 12 and 13 students (who adhere to a business dress code) are required to wear the school uniform. The school uniform is different for warm and cold weather, and students should adhere to seasonal requirements. Uniforms can be purchased at the College’s Online Store."
   },
   {
-   "id": "1648",
+   "id": "1650",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13194,7 +13210,7 @@
    "text": "At Dulwich College Beijing, we welcome and appreciate the cultural diversity that non-native English speakers bring to the school and we are able to support a percentage of students who are non-native English speakers. Applicants who speak languages other than English should be able to demonstrate age-appropriate academic proficiency in their native tongue. Our Admissions team may request that students be assessed on their ability to handle the academic challenges of English before an admissions decision is made."
   },
   {
-   "id": "1649",
+   "id": "1651",
    "title": "Admissions",
    "url": "https://beijing.dulwich.org/admissions/admissions-overview",
    "source": "website",
@@ -13202,7 +13218,7 @@
    "text": "We only enrol students whom we know we can support. We enrol students with learning challenges where the information available indicates that the student’s learning needs can be met by the services we provide. Our team will consult students and parents to conduct all necessary assessments and review copies of all previous reports and records. We request that parents provide all information available to enable our admissions review team to make an accurate and informed decision about learning support services and admission.\nTuition and Fee Information\nUnderstanding How Dulwich Works Q&A\nDulwich College Beijing 2026/2027 Tuition Fees"
   },
   {
-   "id": "1650",
+   "id": "1652",
    "title": "Apply Now",
    "url": "https://beijing.dulwich.org/admissions/apply-now",
    "source": "website",
@@ -13210,7 +13226,7 @@
    "text": "Student Application Form | Dulwich College Beijing"
   },
   {
-   "id": "1651",
+   "id": "1653",
    "title": "Apply: Admissions Criteria",
    "url": "https://beijing.dulwich.org/admissions/apply/admissions-criteria",
    "source": "website",
@@ -13218,7 +13234,7 @@
    "text": "Admissions Criteria | Dulwich College Beijing | Dulwich College Beijing\nChildren Under 3 (ages 2 to 3)\nIf you would like to explore provision for children under 3 years old, please contact the Admissions Team for further discussion by email at [email protected] or by phone at +86 10 6454 9002.\nNursery/Reception (ages 3 to 5)\nStudents applying for entry in the Early Years must submit current and prior school records (if any) or a Confidential Early Years Teacher Comment Report from their current teacher if the student has had previous education. Students entering Nursery and Reception must be toilet trained. All applicants who meet the entry requirements will be invited to meet with our key academic staff in Early Years in a group setting.\nYears 1 and 2 (ages 5 to 7)"
   },
   {
-   "id": "1652",
+   "id": "1654",
    "title": "Apply: Admissions Criteria",
    "url": "https://beijing.dulwich.org/admissions/apply/admissions-criteria",
    "source": "website",
@@ -13226,7 +13242,7 @@
    "text": "Applicants who meet the entry requirements will be invited to meet with key academic staff in DUCKS in a one-to-one setting to Applicants who meet the entry requirements will be invited to meet with key academic staff in DUCKS in a group setting.\nJunior School (Years 3 to 6, ages 7 to 11)\nStudents applying for entry into Years 3 to 6 must submit last two years’ school reports. A Confidential Teacher Comment Report from the class teacher or Principal may also be required. Students all undertake entrance assessments to ensure they can access the curriculum. The assessment consists of verbal, quantitative and non-verbal assessments. Applicants will also complete a writing assignment as well as an interview with key academic staff in Junior School.\nSenior School (Years 7 to 13, ages 11 to 17)"
   },
   {
-   "id": "1653",
+   "id": "1655",
    "title": "Apply: Admissions Criteria",
    "url": "https://beijing.dulwich.org/admissions/apply/admissions-criteria",
    "source": "website",
@@ -13234,7 +13250,7 @@
    "text": "Students applying for entry into Years 7 to 13 must submit last two years’ school reports. A Confidential Teacher Comment Report from the class teacher or Principal may also be required. Students will undertake entrance assessments to ensure they can access the curriculum. The assessment consists of computerized test including verbal, quantitative and non-verbal sections. Candidates will also complete a writing assignment. Candidates whose first language is not English will also take an English as an Additional Language assessment. All Senior School candidates will be interviewed by key and relevant academic staff as part of the admission process.\nApplications for enrolment into Year 11 are considered on a case-by-case basis and are typically not considered for Term 2 and 3, as current students will be on study leave for mock and final exams for a large portion of this period."
   },
   {
-   "id": "1654",
+   "id": "1656",
    "title": "Apply: Admissions Criteria",
    "url": "https://beijing.dulwich.org/admissions/apply/admissions-criteria",
    "source": "website",
@@ -13242,7 +13258,7 @@
    "text": "The College will very rarely consider entry into Year 13. To be considered, students must be applying from a nearly identical IB programme and will be evaluated on a case-by-case basis.\nOnce all application materials have been submitted, as well as the completion of the necessary assessment and interview, the Admission Committee will review the student's application and inform parents of the admission decision. As DCB is a selective school, not all students who apply will be offered a place. We select students who appear to be most likely to succeed academically, socially, and emotionally.\nOverseas applicants may coordinate with their current school for arrangement of the entrance assessment, or our admissions department can arrange remote online testing and interview."
   },
   {
-   "id": "1655",
+   "id": "1657",
    "title": "Apply: Eligibility",
    "url": "https://beijing.dulwich.org/admissions/apply/eligibility",
    "source": "website",
@@ -13250,7 +13266,7 @@
    "text": "Eligibility | Dulwich College Beijing Eligibility"
   },
   {
-   "id": "1656",
+   "id": "1658",
    "title": "Apply: Fees",
    "url": "https://beijing.dulwich.org/admissions/apply/fees",
    "source": "website",
@@ -13258,7 +13274,7 @@
    "text": "Tuition and Fee Information | Dulwich College Beijing | Dulwich College Beijing\nTuition and Fee Information\nUnderstanding How Dulwich Works Q&A"
   },
   {
-   "id": "1657",
+   "id": "1659",
    "title": "Apply: Frequently Asked Questions",
    "url": "https://beijing.dulwich.org/admissions/apply/frequently-asked-questions",
    "source": "website",
@@ -13266,7 +13282,7 @@
    "text": "Frequently Asked Questions | Dulwich College Beijing\nFrequently Asked Questions\nWe enrol students who have met the entry requirements in accordance with the spaces available in the appropriate year level. If there are no available places, or the application is for a future academic year, students are placed on a waiting list. Priority will be given to the siblings of currently enrolled students and children transferring from another Dulwich College International school.\nWaiting lists are maintained for one academic year only.\nBus service is offered from many locations throughout the city. Annual fees for academic year 2026/2027 are RMB 17,520 (within Shunyi) and RMB 25,760 (downtown). Term fees for buses are RMB 6,100 (within Shunyi) and RMB 9,000 (downtown)."
   },
   {
-   "id": "1658",
+   "id": "1660",
    "title": "Apply: Frequently Asked Questions",
    "url": "https://beijing.dulwich.org/admissions/apply/frequently-asked-questions",
    "source": "website",
@@ -13274,7 +13290,7 @@
    "text": "The school lunch programme provides students with a choice of bringing a lunch from home or paying for the lunch provided by Sodexo.\nThe maximum number in each class is as follows:\nNursery, Toddler, Reception – 20 children\nYear 3 to 11 – 22-24 students\nIB Diploma or A-level Qualifications (Year 12 and 13) – 14 students\nThe College reserves the right to increase the student number per class under special circumstances.\nAll students except Year 12 and 13 students (who adhere to a business dress code) are required to wear the school uniform. The school uniform is different for warm and cold weather, and students should adhere to seasonal requirements. Uniforms can be purchased at the College’s Online Store."
   },
   {
-   "id": "1659",
+   "id": "1661",
    "title": "Apply: Frequently Asked Questions",
    "url": "https://beijing.dulwich.org/admissions/apply/frequently-asked-questions",
    "source": "website",
@@ -13282,7 +13298,7 @@
    "text": "At Dulwich College Beijing, we welcome and appreciate the cultural diversity that non-native English speakers bring to the school and we are able to support a percentage of students who are non-native English speakers. Applicants who speak languages other than English should be able to demonstrate age-appropriate academic proficiency in their native tongue. Our Admissions team may request that students be assessed on their ability to handle the academic challenges of English before an admissions decision is made."
   },
   {
-   "id": "1660",
+   "id": "1662",
    "title": "Apply: Frequently Asked Questions",
    "url": "https://beijing.dulwich.org/admissions/apply/frequently-asked-questions",
    "source": "website",
@@ -13290,7 +13306,7 @@
    "text": "We only enrol students whom we know we can support. We enrol students with learning challenges where the information available indicates that the student’s learning needs can be met by the services we provide. Our team will consult students and parents to conduct all necessary assessments and review copies of all previous reports and records. We request that parents provide all information available to enable our admissions review team to make an accurate and informed decision about learning support services and admission."
   },
   {
-   "id": "1661",
+   "id": "1663",
    "title": "How to Apply",
    "url": "https://beijing.dulwich.org/admissions/apply/how-to-apply",
    "source": "website",
@@ -13298,7 +13314,7 @@
    "text": "How to Apply to Dulwich College (Beijing) | Dulwich College Beijing How to Apply\nSeven Steps to Join Our Community\nWe are delighted that you are considering Dulwich College Beijing for your child.\nOur Admissions team is here to support your family at every stage of the journey, from initial enquiry through to enrolment. The process is designed to be clear, efficient and supportive for families relocating both within Beijing and from overseas.\nThe admissions process typically follows these steps:\nSubmit an online application\nProvide supporting documents\nComplete admissions assessment\nReceive the admissions decision\nAccept the offer and complete enrolment\nOur Admissions team will guide you through each stage.\nDiscover key information and insights to help you decide if our school is the right fit for your child.\nSee a detailed breakdown of the Dulwich College Beijing fee structure."
   },
   {
-   "id": "1662",
+   "id": "1664",
    "title": "How to Apply",
    "url": "https://beijing.dulwich.org/admissions/apply/how-to-apply",
    "source": "website",
@@ -13306,7 +13322,7 @@
    "text": "Join our Admissions events\nIn addition to school tours, admission events provide further opportunities to experience DCB.\nStep into our story and discover two decades of excellence, innovation and community."
   },
   {
-   "id": "1663",
+   "id": "1665",
    "title": "Enquire",
    "url": "https://beijing.dulwich.org/admissions/enquire",
    "source": "website",
@@ -13314,7 +13330,7 @@
    "text": "Enquire Online Now | Dulwich College Beijing"
   },
   {
-   "id": "1664",
+   "id": "1666",
    "title": "Visit Us",
    "url": "https://beijing.dulwich.org/admissions/visit/visit-us",
    "source": "website",
@@ -13322,7 +13338,7 @@
    "text": "Visit Us | Dulwich College Beijing\nOpen Day Campus Tour Virtual Tour\nJoin one of our open days, running throughout the school year\nOpen Days and Immersion Days are your chance to experience Dulwich College Beijing firsthand—meet our Head of School and teachers, tour our campus in action, and get answers to the questions that matter most to you.\nYou'll hear about our curriculum and approach to education, explore our facilities, and get a genuine feel for our community. We also offer personal admissions consultations to guide you through the application process.\nDUCKLING Discovery/Experience Day\n2 December | 11 January | 18 January\nPrefer to visit on your own?\nTake a virtual tour of our campus from home.\nDo you have any questions? Our Admissions Team is ready to help!\nCan&#x27;t visit in person?"
   },
   {
-   "id": "1665",
+   "id": "1667",
    "title": "Life At Dulwich: Our School Calendar",
    "url": "https://beijing.dulwich.org/community/life-at-dulwich/school-calendar",
    "source": "website",
@@ -13330,7 +13346,7 @@
    "text": "Dulwich College Beijing | School Calendar | Dulwich College Beijing"
   },
   {
-   "id": "1666",
+   "id": "1668",
    "title": "Life At Dulwich: Wellbeing at DCB",
    "url": "https://beijing.dulwich.org/community/life-at-dulwich/wellbeing",
    "source": "website",
@@ -13338,7 +13354,7 @@
    "text": "Student Wellbeing at Dulwich College Beijing | Dulwich College Beijing\nTo support our parents, we organise Parent Academies where our expert educators provide valuable insights and guidance to help parents better understand their children's needs and how to effectively support them. Parents are also invited to participate in student activities that support wellbeing such as the Junior School Mindful Mornings. As a member of the online platform Tooled Up Education, our DCB community gains access to a wealth of evidence-based parenting resources and solutions to challenges their child may be facing.\nStudent wellbeing framework\nDCB House logos designed by students"
   },
   {
-   "id": "1667",
+   "id": "1669",
    "title": "Our Members: Alumni",
    "url": "https://beijing.dulwich.org/community/our-members/alumni",
    "source": "website",
@@ -13346,7 +13362,7 @@
    "text": "Alumni and Networking | Dulwich College Beijing\nDCB Class of 2015 | London School of Economics\nDCB Class of 2016 | Nanyang Technological University\nDCB Class of 2014 | University of Melbourn\nDCB Class of 2020 | Brown University\nDCB Class of 2016 | Emerson College\nDCB Class of 2021 | Swarthmore College (USA)\nDCB Class of 2020 | Berklee College of Music\nDCB Class of 2020 | University of Oxford\nDCB Class of 2020 | Barnard College of Columbia University, New York City\nDCB Class of 2021 | University College London\nDCB Class of 2019 | Cornell University\nDCB Class of 2021 | University of Southern California\nDCB Class of 2016 | Johns Hopkins University\nClass of 2016 | Parsons School of Design (The New School)\nClass of 2015 | Erasmus University Rotterdam\nClass of 2014 | University of Tokyo\nClass of 2017 | Copenhagen Business School\nClass of 2013 | Iowa State University"
   },
   {
-   "id": "1668",
+   "id": "1670",
    "title": "Our Members: Alumni",
    "url": "https://beijing.dulwich.org/community/our-members/alumni",
    "source": "website",
@@ -13354,7 +13370,7 @@
    "text": "Explore the Latest Alumni News"
   },
   {
-   "id": "1669",
+   "id": "1671",
    "title": "Our Members: Friends of Dulwich",
    "url": "https://beijing.dulwich.org/community/our-members/friends-of-dulwich",
    "source": "website",
@@ -13362,7 +13378,7 @@
    "text": "Friends of Dulwich | Dulwich College Beijing\nA Colourful Community Life\nFoD is a community organization operated by volunteers, enabling everyone to find something they can enjoy among the many community activities and clubs organised by FoD every year."
   },
   {
-   "id": "1670",
+   "id": "1672",
    "title": "Our Members: Meet Our Parents",
    "url": "https://beijing.dulwich.org/community/our-members/meet-our-parents",
    "source": "website",
@@ -13370,7 +13386,7 @@
    "text": "Meet Our Parents | Dulwich College Beijing\nFrom early days to later returns, the Duckers share why their journey with DCB continued.\nDiscover how Scott Kronick’s early experience at DCB continues to shape his view of the College\nDr Jiang Yi shares her stories as a parent committee member.\nWe are very thankful to this school for all the help and resources that they had put in for our children and how they have developed so well.\nParent of Carmen, Class of 2025\nDCB teachers discover positive things about the students, allow students to discover their passion and be self-motivated.\nParent of Sunny, a Year 8 student\nIt was inspiring to see the next generation of entrepreneurs taking their first steps towards solving problems in the real world.\nI love DCB. DCB is indeed a school with a very open-minded environment. It is highly supportive and caring toward every one of its students."
   },
   {
-   "id": "1671",
+   "id": "1673",
    "title": "Our Members: Meet Our Parents",
    "url": "https://beijing.dulwich.org/community/our-members/meet-our-parents",
    "source": "website",
@@ -13378,7 +13394,7 @@
    "text": "Kindness from teachers, and all the care from the school I hold them close to my heart, and they mean more than the words can say.\nParent of Zizai, Class of 2025\nPhoto with Head of College"
   },
   {
-   "id": "1672",
+   "id": "1674",
    "title": "Our Members: School Leadership",
    "url": "https://beijing.dulwich.org/community/our-members/school-leadership",
    "source": "website",
@@ -13386,7 +13402,7 @@
    "text": "School Leadership | Dulwich College Beijing\nTry adjusting your filters to find more results."
   },
   {
-   "id": "1673",
+   "id": "1675",
    "title": "Our Members: Student Stories",
    "url": "https://beijing.dulwich.org/community/our-members/student-stories",
    "source": "website",
@@ -13394,7 +13410,7 @@
    "text": "Student Stories | Dulwich College Beijing\nValentine, Aria, and Ethan\nA dancer, a scientist, an author — our DUCKS students are already chasing their dreams!\nSiyao, Year 6, has spent 10 years at Dulwich College Beijing and is thriving.\nBuilding Robots and the Future: See how Kaden is turning curiosity into action at DCB.\nYou always feel so welcomed and feel you belong in this diverse community, no matter what type of identity you have.\nEva C, Senior School student\nDCB was our lighthouse when we first arrived in China.\nCarmen de Z, Class of 2025\nI want to keep growing. I hope to speak up for my class and help create positive changes that make our school and community even better.\nDCB offers everyone incredible leadership opportunities—teachers are always supportive of very ambitious activities and students are given a huge amount of autonomy."
   },
   {
-   "id": "1674",
+   "id": "1676",
    "title": "Our Members: Student Stories",
    "url": "https://beijing.dulwich.org/community/our-members/student-stories",
    "source": "website",
@@ -13402,7 +13418,7 @@
    "text": "I really want to say thank you to all my teachers and my classmates because they’ve always been so supportive and welcoming.\nLydia, Junior School Student"
   },
   {
-   "id": "1675",
+   "id": "1677",
    "title": "Dulwich Life",
    "url": "https://beijing.dulwich.org/dulwich-life",
    "source": "website",
@@ -13410,7 +13426,7 @@
    "text": "Dulwich Life | Dulwich College Beijing Dulwich Life"
   },
   {
-   "id": "1676",
+   "id": "1678",
    "title": "Virtual Tour",
    "url": "https://beijing.dulwich.org/dulwich-life/virtual-tour",
    "source": "website",
@@ -13418,7 +13434,7 @@
    "text": "Take a look at DCB with our new Virtual Tour! | Dulwich College Beijing\nTake a look at DCB with our new Virtual Tour!"
   },
   {
-   "id": "1677",
+   "id": "1679",
    "title": "Contact School",
    "url": "https://beijing.dulwich.org/contact",
    "source": "website",
@@ -13426,7 +13442,7 @@
    "text": "Contact us | Dulwich College Beijing\n89 Capital Airport Road Shunyi District Beijing 101300 PRC\nA very warm welcome from the Admissions Team of Dulwich College Beijing!\nDon t miss the chance to learn from experts in our workshops and connect with educational leade\nGo on a Virtual Tour! Click to enjoy an immersive virtual tour of our campus."
   },
   {
-   "id": "1678",
+   "id": "1680",
    "title": "Graduate Worldwise",
    "url": "https://beijing.dulwich.org/graduate-worldwise",
    "source": "website",
@@ -13434,7 +13450,7 @@
    "text": "Graduate Worldwise | Dulwich College Beijing Graduate Worldwise"
   },
   {
-   "id": "1679",
+   "id": "1681",
    "title": "Safeguarding Children",
    "url": "https://beijing.dulwich.org/safeguarding-info",
    "source": "website",
@@ -13442,7 +13458,7 @@
    "text": "Safeguarding Children at DCB - Visitor Guidelines | Dulwich College Beijing\nUse toilets other than the marked adults-only toilets\nTake photos or film the students unless you have already received the school’s permission\nInitiate or respond to physical contact with children (report this immediately)\nExchange personal information with children\nPhysically or verbally abuse any child\nRemain with your host at all times and on departure sign out and return your badge\nReport inappropriate or unacceptable behaviour immediately\nBe aware that verbal interactions with a child could be interpreted as being inappropriate\nBe aware that contact with a child from Dulwich College Beijing outside the campus may be inappropriate\nRead this declaration and ask your host for clarification if needed."
   },
   {
-   "id": "1680",
+   "id": "1682",
    "title": "Safeguarding Children",
    "url": "https://beijing.dulwich.org/safeguarding-info",
    "source": "website",

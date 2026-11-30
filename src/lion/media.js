@@ -129,7 +129,9 @@ export function mediaFor({ question = "", answer = "" }) {
 
   const tour =
     !GOODBYE.test(answer) &&
-    (TOUR_WORDS.test(text) || [...linked].some((l) => TOUR_PAGES.has(l)))
+    // what the parent asked decides, not words in the Lion's answer
+    // ("Playground Pals" is a leadership scheme, not a request for the tour)
+    (TOUR_WORDS.test(question) || [...linked].some((l) => TOUR_PAGES.has(l)))
       ? VIRTUAL_TOUR
       : null;
 

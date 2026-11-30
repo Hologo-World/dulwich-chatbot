@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   createContext,
   useCallback,
   useContext,
@@ -21,7 +23,36 @@ import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
 import { findGapTopics, logGap } from "../compass/gaps";
 import { cleanAnswer, mediaFor, spokenLinks, VIRTUAL_TOUR } from "./media";
 import { startOpenAIVoiceCall } from "../../voice/openaiVoice";
+import { askOpenAI } from "../chat/openaiChat";
+import { track } from "../analytics/track";
 import "./LionChat.css";
+
+// The 3D mascot loads only when first shown (three.js is large)
+const LionAvatar = lazy(() => import("../../mascot/LionAvatar"));
+// The mascot's mood for each call status
+const AVATAR_STATE = {
+  connecting: "connecting",
+  joining: "connecting",
+  reconnecting: "connecting",
+  initializing: "connecting",
+  listening: "listening",
+  thinking: "thinking",
+  speaking: "speaking",
+  error: "sad",
+};
+function Mascot({ state = "idle", stream = null, className = "" }) {
+  return (
+    <Suspense
+      fallback={
+        <span className={`lion-avatar ${className}`} aria-hidden="true">
+          <span className="lion-avatar__emoji">🦁</span>
+        </span>
+      }
+    >
+      <LionAvatar state={state} stream={stream} className={className} />
+    </Suspense>
+  );
+}
 
 // ─────────────────────────────────────────────────────────────
 // "Ask the Lion": answers from the Akema agent, shown on the page.
@@ -38,6 +69,10 @@ const VOICE_PROVIDER = (
 ).toLowerCase();
 const USE_OPENAI_VOICE = VOICE_PROVIDER === "openai";
 const startCallWith = USE_OPENAI_VOICE ? startOpenAIVoiceCall : startVoiceCall;
+// Which service answers typed questions (chat, journey cards, pathways):
+// "openai" (our DCB knowledge base, /api/chat) or "akema"
+const USE_OPENAI_CHAT =
+  (import.meta.env.VITE_CHAT_PROVIDER || "akema").toLowerCase() === "openai";
 
 const LionContext = createContext(null);
 export const useLion = () => useContext(LionContext);
@@ -126,12 +161,23 @@ export function LionProvider({ children, onLink, onOpen }) {
     langRef.current = languages;
   }, [languages]);
   useEffect(() => {
-    getLanguages().then((l) => l && setLanguages(l));
+    getLanguages().then((l) => {
+      if (!l) return;
+      // OpenAI voice and chat speak Mandarin even if Akema doesn't offer it
+      if (
+        (USE_OPENAI_VOICE || USE_OPENAI_CHAT) &&
+        !l.options.some((o) => o.tag.startsWith("zh"))
+      ) {
+        l = { ...l, options: [...l.options, { tag: "zh", name: "中文" }] };
+      }
+      setLanguages(l);
+    });
   }, []);
   const changeLanguage = useCallback(async (tag) => {
     const name =
       langRef.current.options.find((o) => o.tag === tag)?.name || tag;
     setLanguages((l) => ({ ...l, current: tag }));
+    track("language", { tag, name });
     await setLanguage(tag);
     // Akema fixes a conversation's language when the conversation starts,
     // so every child gets a fresh conversation in the new language. Their
@@ -185,6 +231,11 @@ export function LionProvider({ children, onLink, onOpen }) {
   const ask = useCallback(async (question, { context, source } = {}) => {
     const key = activeKeyRef.current;
     const id = `${Date.now()}-${Math.random()}`;
+    track("question", {
+      text: question,
+      source: source || "chat",
+      channel: "text",
+    });
     updateThread(key, (t) => [
       ...t,
       { id, question, source, status: "pending", at: new Date().toISOString() },
@@ -206,7 +257,31 @@ export function LionProvider({ children, onLink, onOpen }) {
         ? `${base} (Please answer in ${langName}.)`
         : base;
     try {
-      const answer = await askInline(message, { conversationKey: key });
+      let answer;
+      if (USE_OPENAI_CHAT) {
+        // Our knowledge base: send the recent conversation and the child's
+        // details every time (no message-length limit here)
+        const history = (threadsRef.current[key] || [])
+          .filter(
+            (m) =>
+              m.status === "done" &&
+              m.question &&
+              m.answer &&
+              m.kind !== "voice",
+          )
+          .slice(-6)
+          .flatMap((m) => [
+            { role: "user", content: m.question },
+            { role: "assistant", content: m.answer },
+          ]);
+        answer = await askOpenAI(question, {
+          history,
+          context: context || pageContext.current,
+          languageName: langName || null,
+        });
+      } else {
+        answer = await askInline(message, { conversationKey: key });
+      }
       // "I don't have verified DCB information about X" → the gap list
       findGapTopics(answer).forEach((topic) =>
         logGap(topic, {
@@ -319,7 +394,12 @@ export function LionProvider({ children, onLink, onOpen }) {
     threadsRef.current = threads;
   }, [threads]);
   const getThread = useCallback((key) => threadsRef.current[key] || [], []);
-  const openViewer = useCallback((item) => setViewer(item), []);
+  const openViewer = useCallback((item) => {
+    setViewer(item);
+    track(item?.kind === "tour" ? "tour_open" : "photo_view", {
+      title: item?.title || item?.alt || "",
+    });
+  }, []);
   const closeViewer = useCallback(() => setViewer(null), []);
   const thread = threads[activeKey] || [];
 
@@ -492,7 +572,10 @@ function LionSheet() {
   const [call, setCall] = useState(null); // { status, lines, muted, error }
   const callRef = useRef(null);
   const linesRef = useRef([]);
+  const mergeRef = useRef(new Map()); // later parts of a sentence → its first bubble
   const retriesRef = useRef(0);
+  // The booking form the voice Lion opens: { start, slots, childName, previous, resolve }
+  const [bookingForm, setBookingForm] = useState(null);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -522,8 +605,11 @@ function LionSheet() {
     // child's conversation is what's stopping the call
     const fresh = false;
     const callKey = activeKey; // the child this call is about
+    const callStarted = Date.now();
+    if (!isRetry && !carryOver) track("voice_call", { phase: "start" });
     const context = getPageContext();
     linesRef.current = carryOver || [];
+    mergeRef.current = new Map();
     setCall({
       status: isRetry || carryOver ? "reconnecting" : "connecting",
       lines: linesRef.current,
@@ -537,6 +623,15 @@ function LionSheet() {
           languages.options.find((o) => o.tag === languages.current)?.name ||
           null,
         fresh,
+        onAudioStream: (stream) => setCall((c) => (c ? { ...c, stream } : c)),
+        onBookingRequest: (request) =>
+          new Promise((resolve) =>
+            setBookingForm({
+              ...request,
+              childName: request.childName || contextLabel || "",
+              resolve,
+            }),
+          ),
         onAudioBlocked: (blocked) =>
           setCall((c) => (c ? { ...c, audioBlocked: blocked } : c)),
         onContext: (result) => {
@@ -557,7 +652,35 @@ function LionSheet() {
         },
         onStatus: (status) => setCall((c) => (c ? { ...c, status } : c)),
         onTranscript: (raw) => {
-          const seg = { ...raw, text: cleanSpoken(raw.text) };
+          let seg = { ...raw, text: cleanSpoken(raw.text) };
+          // A parent pausing mid-sentence produces several pieces: keep
+          // them in one bubble until the Lion replies
+          if (seg.role === "user") {
+            let m = mergeRef.current.get(seg.id);
+            if (!m) {
+              const last = linesRef.current.at(-1);
+              if (last && last.role === "user" && last.id !== seg.id) {
+                m = { target: last.id, base: last.text };
+                mergeRef.current.set(seg.id, m);
+              }
+            }
+            if (m) {
+              const piece = seg.text;
+              seg = {
+                ...seg,
+                id: m.target,
+                text: piece ? `${m.base} ${piece}` : m.base,
+              };
+              if (seg.final && !piece) {
+                // the extra piece was noise: keep the bubble as it was
+                linesRef.current = linesRef.current.map((l) =>
+                  l.id === m.target ? { ...l, text: m.base } : l,
+                );
+                setCall((c) => (c ? { ...c, lines: linesRef.current } : c));
+                return;
+              }
+            }
+          }
           // Speech recognition sometimes "hears" a stray word in a quiet
           // moment ("from"). Drop it from the captions and the journey.
           if (seg.final && seg.role === "user" && isStrayWord(seg.text)) {
@@ -568,6 +691,47 @@ function LionSheet() {
           }
           // What the parent says can shape the journey (e.g. "he loves to read")
           if (seg.final && seg.role === "user") tellJourney(seg.text, callKey);
+          if (
+            seg.final &&
+            seg.role === "user" &&
+            seg.text.split(/\s+/).length >= 3
+          ) {
+            track("question", {
+              text: seg.text,
+              source: "voice call",
+              channel: "voice",
+            });
+          }
+          if (seg.role === "note" && seg.meeting) {
+            track("meeting_booked", {
+              when: seg.meeting.when,
+              replaced: !!seg.meeting.replaced,
+            });
+            setCall((c) => (c ? { ...c, mood: "happy" } : c));
+            setTimeout(
+              () => setCall((c) => (c ? { ...c, mood: null } : c)),
+              2500,
+            );
+          }
+          // The Lion switched language by voice: the language button follows
+          if (
+            USE_OPENAI_VOICE &&
+            seg.final &&
+            seg.role === "assistant" &&
+            seg.text.length > 8
+          ) {
+            const chinese = /\p{Script=Han}/u.test(seg.text);
+            const cur = langRef.current;
+            if (chinese !== cur.startsWith("zh")) {
+              const target = chinese
+                ? languages.options.find((o) => o.tag.startsWith("zh"))
+                : languages.options.find((o) => o.tag.startsWith("en"));
+              if (target) {
+                followVoiceRef.current = true; // no restart: the call already switched
+                changeLanguage(target.tag);
+              }
+            }
+          }
           // What the Lion says it doesn't know goes on the gap list
           if (seg.final && seg.role === "assistant") {
             const asked = [...linesRef.current]
@@ -589,6 +753,17 @@ function LionSheet() {
         },
         onEnd: (reason) => {
           startingRef.current = false;
+          if (!replacingRef.current) {
+            track("voice_call", {
+              phase: "end",
+              seconds: Math.round((Date.now() - callStarted) / 1000),
+              reason,
+            });
+          }
+          setBookingForm((f) => {
+            f?.resolve(null);
+            return null;
+          });
           // Replaced by a restarted call: its lines carry on there
           if (replacingRef.current) {
             replacingRef.current = false;
@@ -622,7 +797,9 @@ function LionSheet() {
               (l.role !== "note" ||
                 l.sources?.length ||
                 l.photos?.length ||
-                l.tour) &&
+                l.tour ||
+                l.slots?.length ||
+                l.meeting) &&
               l.text.trim(),
           );
           if (lines.some((l) => l.role !== "note")) {
@@ -725,12 +902,24 @@ function LionSheet() {
         }
       : null;
 
-  // A call can't change language mid-way: restart it in the new language
+  // Language changed during a call. OpenAI switches in place (keeping the
+  // conversation); Akema voice has to restart the call in the new language.
+  const langRef = useRef(languages.current);
+  const followVoiceRef = useRef(false);
   const langCallRef = useRef(languages.current);
   useEffect(() => {
+    langRef.current = languages.current;
     if (langCallRef.current === languages.current) return;
     langCallRef.current = languages.current;
     if (!callRef.current) return;
+    if (USE_OPENAI_VOICE) {
+      const name =
+        languages.options.find((o) => o.tag === languages.current)?.name ||
+        languages.current;
+      if (!followVoiceRef.current) callRef.current.setLanguage?.(name);
+      followVoiceRef.current = false;
+      return;
+    }
     console.info("[compass voice] language changed: restarting the call");
     // Give the language switch a moment to reach Akema first
     const name =
@@ -910,9 +1099,7 @@ function LionSheet() {
           <div className="lion-chat__column" ref={columnRef}>
             {thread.length === 0 && !call ? (
               <div className="lion-chat__empty">
-                <span className="lion-chat__hello" aria-hidden="true">
-                  🦁
-                </span>
+                <Mascot className="lion-avatar--hello" />
                 <h2>How can I help you explore DCB?</h2>
                 <p>
                   Ask about learning, activities, admissions or everyday life at
@@ -1058,6 +1245,16 @@ function LionSheet() {
           </form>
         )}
       </section>
+
+      {bookingForm && (
+        <BookingForm
+          request={bookingForm}
+          onDone={(details) => {
+            bookingForm.resolve(details);
+            setBookingForm(null);
+          }}
+        />
+      )}
 
       {call && !sheetOpen && (
         <MiniCall
@@ -1469,7 +1666,18 @@ function VoiceTranscript({ lines, live = false }) {
         {live ? "Voice call, live" : "Voice call"}
       </p>
       {lines.map((l) =>
-        l.role === "note" && (l.photos?.length || l.tour) ? (
+        l.role === "note" && l.meeting ? (
+          <MeetingNote key={l.id} meeting={l.meeting} />
+        ) : l.role === "note" && l.slots?.length ? (
+          <div key={l.id} className="voice-sources">
+            <p className="answer-media__label-top">{l.text}</p>
+            <ul className="voice-slots">
+              {l.slots.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        ) : l.role === "note" && (l.photos?.length || l.tour) ? (
           <VoicePhotos key={l.id} line={l} />
         ) : l.role === "note" && l.sources?.length ? (
           <VoiceSources key={l.id} line={l} />
@@ -1524,6 +1732,170 @@ function VoiceSources({ line }) {
           ),
         )}
       </p>
+    </div>
+  );
+}
+
+// The form the Lion opens to book a video call: the parent confirms the time
+// and types their name and email (never spelled out loud)
+function BookingForm({ request, onDone }) {
+  const slots = request.slots?.length
+    ? request.slots
+    : [{ start: request.start, label: request.start }];
+  const [start, setStart] = useState(
+    slots.some((s) => s.start === request.start)
+      ? request.start
+      : slots[0].start,
+  );
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [replace, setReplace] = useState(true);
+  const [touched, setTouched] = useState(false);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const ok = name.trim().length > 1 && emailOk;
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onDone(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onDone]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!ok) return;
+    onDone({
+      parentName: name.trim(),
+      email: email.trim().toLowerCase(),
+      start,
+      replaceEventId:
+        request.previous && replace ? request.previous.eventId : null,
+    });
+  };
+
+  return (
+    <div className="booking-backdrop" onClick={() => onDone(null)}>
+      <form
+        className="booking"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-title"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
+        <p className="booking__kicker">📅 Video call with DCB Admissions</p>
+        <h2 id="booking-title">Book your call</h2>
+        <p className="booking__lead">
+          A 30-minute Google Meet call
+          {request.childName ? ` about ${request.childName}` : ""}. We’ll email
+          you the invitation.
+        </p>
+
+        <label className="booking__field">
+          <span>Time (Beijing)</span>
+          <select value={start} onChange={(e) => setStart(e.target.value)}>
+            {slots.map((s) => (
+              <option key={s.start} value={s.start}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="booking__field">
+          <span>Your name</span>
+          <input
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            placeholder="First and last name"
+          />
+        </label>
+        <label className="booking__field">
+          <span>Email for the invitation</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-invalid={touched && !emailOk}
+          />
+        </label>
+        {touched && !ok && (
+          <p className="booking__error">
+            Please add your name and a valid email address.
+          </p>
+        )}
+
+        {request.previous && (
+          <label className="booking__replace">
+            <input
+              type="checkbox"
+              checked={replace}
+              onChange={(e) => setReplace(e.target.checked)}
+            />
+            <span>
+              Replace my earlier booking ({request.previous.label}). It will be
+              cancelled.
+            </span>
+          </label>
+        )}
+
+        <div className="booking__actions">
+          <button
+            type="button"
+            className="booking__btn"
+            onClick={() => onDone(null)}
+          >
+            Not now
+          </button>
+          <button type="submit" className="booking__btn booking__btn--primary">
+            Book the call
+          </button>
+        </div>
+        <p className="booking__fine">
+          Your name and email are used only to arrange this call with DCB
+          Admissions.
+        </p>
+      </form>
+    </div>
+  );
+}
+
+// A video call the Lion booked during a voice call
+function MeetingNote({ meeting }) {
+  return (
+    <div className="voice-sources">
+      <div className="meet-card">
+        <span className="meet-card__icon" aria-hidden="true">
+          📅
+        </span>
+        <span className="meet-card__text">
+          <strong>
+            Video call with DCB Admissions{meeting.replaced ? " (updated)" : ""}
+          </strong>
+          <small>
+            {meeting.when ? `${meeting.when}. ` : ""}
+            {meeting.replaced
+              ? "Your earlier booking has been cancelled. "
+              : ""}
+            {meeting.email
+              ? `The invitation has been sent to ${meeting.email}.`
+              : "A calendar invitation has been sent to your email."}
+          </small>
+        </span>
+        {meeting.url && (
+          <a
+            className="meet-card__join"
+            href={meeting.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Join Google Meet
+          </a>
+        )}
+      </div>
     </div>
   );
 }
@@ -1647,12 +2019,11 @@ function VoiceBar({
   const state = VOICE_STATUS[call.status] ? call.status : "listening";
   return (
     <div className="lion-voice">
-      <span
-        className={`lion-voice__orb lion-voice__orb--${state}`}
-        aria-hidden="true"
-      >
-        🦁
-      </span>
+      <Mascot
+        state={call.mood || AVATAR_STATE[call.status] || "listening"}
+        stream={call.stream}
+        className="lion-avatar--call"
+      />
       <p className="lion-voice__status" role="status" aria-live="polite">
         {call.muted ? "Microphone off" : VOICE_STATUS[state]}
       </p>

@@ -100,6 +100,7 @@ export default async function handler(req, res) {
 
     res.status(200).json({
       booked: true,
+      eventId: event.id, // lets this booking be replaced (cancelled) later
       meetLink,
       start: start.toISO(),
       label: `${start.toFormat("cccc d LLLL, h:mm a")} Beijing time`,

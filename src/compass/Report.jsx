@@ -12,6 +12,7 @@ import {
 } from "./journeyData";
 import { loadFamily } from "./storage";
 import { useLion } from "../lion/Lion";
+import { track } from "../analytics/track";
 import "./Report.css";
 
 // ─────────────────────────────────────────────────────────────
@@ -47,7 +48,8 @@ function gatherReport(childId, getThread) {
 
   const journey = (data.journey || []).map((j) => {
     const stage = STAGES.find((s) => s.id === j.stage);
-    const item = j.item ? EVIDENCE.find((e) => e.id === j.item) : null;
+    const item =
+      j.kbItem || (j.item ? EVIDENCE.find((e) => e.id === j.item) : null);
     return { stage: stage?.title || j.stage, item, kind: j.kind };
   });
 
@@ -125,6 +127,7 @@ export default function ReportModal({ childId, onClose }) {
   const title = `${report.name}'s journey at DCB`;
 
   const share = async () => {
+    track("report", { method: "share" });
     if (navigator.share) {
       try {
         await navigator.share({ title, text });
@@ -136,6 +139,7 @@ export default function ReportModal({ childId, onClose }) {
     copy();
   };
   const copy = async () => {
+    track("report", { method: "copy" });
     try {
       await navigator.clipboard.writeText(text);
       notify("Report copied. Paste it into a message or email.");
@@ -144,6 +148,7 @@ export default function ReportModal({ childId, onClose }) {
     }
   };
   const email = () => {
+    track("report", { method: "email" });
     const body = text.length > 1800 ? `${text.slice(0, 1800)}…` : text;
     window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   };
@@ -199,7 +204,10 @@ export default function ReportModal({ childId, onClose }) {
           <button
             type="button"
             className="report__btn"
-            onClick={() => window.print()}
+            onClick={() => {
+              track("report", { method: "pdf" });
+              window.print();
+            }}
           >
             Save as PDF
           </button>

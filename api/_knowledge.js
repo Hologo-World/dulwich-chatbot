@@ -12,6 +12,7 @@
 // ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
+import { db, ensureSchema, getMeta, useMySQL } from "./_db.js";
 
 const ROOT = process.cwd();
 const PERSONA_FILE = path.join(ROOT, "voice", "persona.md");
@@ -66,6 +67,21 @@ export function pageText(html) {
   return [...new Set(lines)].join("\n");
 }
 
+// DCB's site serves many photos through a resizing address
+// (/_next/image?url=<original>&w=1920). Use the original image instead:
+// the resizing address can fail when loaded from another site.
+export function cleanImageUrl(url, base = "https://beijing.dulwich.org") {
+  try {
+    const u = new URL(url, base);
+    if (u.pathname.startsWith("/_next/image") && u.searchParams.get("url")) {
+      return new URL(u.searchParams.get("url"), u.origin).href;
+    }
+    return u.href;
+  } catch {
+    return url;
+  }
+}
+
 // Photos on a page, with their descriptions (logos and icons skipped)
 export function pageImages(html, pageUrl) {
   const out = [];
@@ -79,7 +95,7 @@ export function pageImages(html, pageUrl) {
     if (/\.svg(\?|$)|logo|icon|sprite|placeholder/i.test(src + " " + alt))
       continue;
     try {
-      const url = new URL(src, pageUrl).href;
+      const url = cleanImageUrl(new URL(src, pageUrl).href);
       if (!out.some((i) => i.url === url)) out.push({ url, alt });
     } catch {
       /* not a usable address */
@@ -196,7 +212,51 @@ export function bestPassage(text, ts, max = 1400) {
   return out.slice(0, max).trim();
 }
 
-// ── Local index (re-read when the file changes) ──
+// ── Local index (re-read when it changes) ──
+// MySQL: passages are kept in memory and reloaded when the knowledge's
+// "updated" marker changes (checked at most every 20 seconds).
+let dbCache = {
+  chunks: null,
+  images: null,
+  chunksMark: null,
+  imagesMark: null,
+  checked: 0,
+};
+async function refreshFromDb() {
+  if (Date.now() - dbCache.checked < 20000 && dbCache.chunks) return;
+  dbCache.checked = Date.now();
+  await ensureSchema();
+  const [cm, im] = await Promise.all([
+    getMeta("knowledge_updated"),
+    getMeta("images_updated"),
+  ]);
+  if (!dbCache.chunks || cm !== dbCache.chunksMark) {
+    const [rows] = await db().query(
+      "SELECT source, title, url, part, text FROM knowledge_chunks",
+    );
+    dbCache.chunks = rows;
+    dbCache.chunksMark = cm;
+  }
+  if (!dbCache.images || im !== dbCache.imagesMark) {
+    const [rows] = await db().query(
+      "SELECT url, alt, page, page_title AS pageTitle FROM knowledge_images",
+    );
+    dbCache.images = rows;
+    dbCache.imagesMark = im;
+  }
+}
+export function forgetKnowledgeCache() {
+  dbCache.checked = 0;
+}
+
+export async function loadChunks() {
+  if (useMySQL()) {
+    await refreshFromDb();
+    return dbCache.chunks.length ? dbCache.chunks : null;
+  }
+  return localChunks();
+}
+
 let indexCache = null;
 let indexMtime = 0;
 export function localChunks() {
@@ -217,7 +277,7 @@ export async function searchKnowledge(query, limit = 3) {
   const ts = terms(query);
   if (!ts.length) return { mode: "none", results: [] };
 
-  const chunks = localChunks();
+  const chunks = await loadChunks();
   if (chunks) {
     const ranked = chunks
       .map((c) => {
@@ -230,6 +290,11 @@ export async function searchKnowledge(query, limit = 3) {
         );
         // passages that mention several of the terms rank higher
         score *= 1 + ts.filter((t) => body.includes(t)).length / ts.length;
+        // DCB's signed-off facts outrank everything; older material ranks lower
+        const src = `${c.source || ""} ${c.title}`.toLowerCase();
+        if (src.includes("verified facts") || src.includes("verified-facts"))
+          score *= 3;
+        else if (/magazine|2023|2024|draft/.test(src)) score *= 0.6;
         return { c, score };
       })
       .filter((r) => r.score > 0)
@@ -292,6 +357,13 @@ export async function searchKnowledge(query, limit = 3) {
 const IMAGES_FILE = path.join(ROOT, "knowledge", "images.json");
 let imagesCache = null;
 let imagesMtime = 0;
+async function loadImages() {
+  if (useMySQL()) {
+    await refreshFromDb();
+    return dbCache.images;
+  }
+  return localImages();
+}
 function localImages() {
   if (!fs.existsSync(IMAGES_FILE)) return [];
   const mtime = fs.statSync(IMAGES_FILE).mtimeMs;
@@ -307,9 +379,9 @@ const TOUR_WORDS =
   /\b(?:campus|facilit\w*|tour|grounds|pool|library|libraries|theatres?|classrooms?|outdoor|playgrounds?|sports? (?:hall|dome|fields?)|buildings?)\b/i;
 
 // pageUrl (optional): photos on that DCB page count as relevant too
-export function searchPhotos(query, limit = 4, pageUrl = null) {
+export async function searchPhotos(query, limit = 4, pageUrl = null) {
   const ts = terms(query);
-  const ranked = localImages()
+  const ranked = (await loadImages())
     .map((img) => {
       const alt = img.alt.toLowerCase();
       const page = `${img.pageTitle || ""}`.toLowerCase();
@@ -329,7 +401,10 @@ export function searchPhotos(query, limit = 4, pageUrl = null) {
     .filter((r) => r.score > 0 && r.relevant) // the photo itself must show the topic
     .sort((a, b) => b.score - a.score);
   return {
-    photos: ranked.slice(0, limit).map(({ img }) => img),
+    // photos stored before cleanImageUrl existed are fixed here too
+    photos: ranked
+      .slice(0, limit)
+      .map(({ img }) => ({ ...img, url: cleanImageUrl(img.url) })),
     tour: TOUR_WORDS.test(query),
   };
 }

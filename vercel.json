@@ -1,7 +1,19 @@
 {
   "functions": {
-    "api/realtime-session.js": { "includeFiles": "voice/**" },
-    "api/dcb-search.js": { "includeFiles": "{voice/**,knowledge/**}" },
-    "api/dcb-photos.js": { "includeFiles": "{voice/**,knowledge/**}" }
+    "api/realtime-session.js": {
+      "includeFiles": "voice/**"
+    },
+    "api/chat.js": {
+      "includeFiles": "{voice/**,knowledge/**}"
+    },
+    "api/dcb-search.js": {
+      "includeFiles": "{voice/**,knowledge/**}"
+    },
+    "api/dcb-photos.js": {
+      "includeFiles": "{voice/**,knowledge/**}"
+    },
+    "api/journey.js": {
+      "includeFiles": "{voice/**,knowledge/**}"
+    }
   }
 }

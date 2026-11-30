@@ -1,10 +1,20 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Site from "./site/Site";
 
+// The school's dashboard lives at #/admin (loaded only when opened)
+const Admin = lazy(() => import("./admin/Admin"));
+const isAdminHash = () => window.location.hash.startsWith("#/admin");
+
 // Change this before sharing with your testers
-const TEST_PASSWORD = "compass-dcb-26";
+const TEST_PASSWORD = "akema-beta-2026";
 
 function App() {
+  const [admin, setAdmin] = useState(isAdminHash);
+  useEffect(() => {
+    const on = () => setAdmin(isAdminHash());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
   const [unlocked, setUnlocked] = useState(
     () => sessionStorage.getItem("akema-unlocked") === "yes",
   );
@@ -53,6 +63,19 @@ function App() {
   }
 
   // The demo website: Ask the Lion everywhere, the journey at #/journey
+  if (admin) {
+    return (
+      <Suspense
+        fallback={
+          <p style={{ padding: "2rem", fontFamily: "system-ui" }}>
+            Loading the dashboard…
+          </p>
+        }
+      >
+        <Admin />
+      </Suspense>
+    );
+  }
   return <Site />;
 }
 

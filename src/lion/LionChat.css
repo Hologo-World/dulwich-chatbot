@@ -1066,3 +1066,126 @@
   color: var(--ink);
   font-weight: 500;
 }
+
+/* Free times the Lion is offering in a voice call */
+.voice-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voice-slots li {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--jade, #2e6a5c);
+  border-radius: 999px;
+  background: var(--jade-soft, #eaf3f0);
+  color: var(--jade, #2e6a5c);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ── The booking form ──────────────────────── */
+.booking-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(21, 35, 59, 0.55);
+}
+.booking {
+  --ink: #15233b;
+  --muted: #5c6678;
+  --jade: #2e6a5c;
+  --red: #9e2b25;
+  --line: #e1e5eb;
+  width: min(440px, 100%);
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Figtree", system-ui, sans-serif;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+.booking__kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--jade);
+}
+.booking h2 {
+  margin: 0.25rem 0 0.35rem;
+  font-family: "Literata", Georgia, serif;
+  font-size: 1.5rem;
+}
+.booking__lead {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+.booking__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.booking__field input,
+.booking__field select {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+}
+.booking__field input:focus,
+.booking__field select:focus {
+  outline: 2px solid var(--jade);
+  outline-offset: 1px;
+}
+.booking__field input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+.booking__error {
+  margin: -0.35rem 0 0.75rem;
+  color: var(--red);
+  font-size: 0.85rem;
+}
+.booking__replace {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 0.85rem;
+  font-size: 0.88rem;
+}
+.booking__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.booking__btn {
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.booking__btn--primary {
+  border-color: var(--jade);
+  background: var(--jade);
+  color: #fff;
+}
+.booking__fine {
+  margin: 0.85rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}

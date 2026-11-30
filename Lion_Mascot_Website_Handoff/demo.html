@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hologo Lion Mascot - test page</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #f4f1ec; }
+  #app { position: fixed; inset: 0; }
+  #ui { position: fixed; top: 12px; left: 12px; width: 250px; max-height: calc(100% - 24px); overflow: auto;
+        background: #fffd; border-radius: 10px; padding: 12px; font-size: 13px; box-shadow: 0 2px 12px #0002; }
+  #ui h3 { margin: 10px 0 6px; font-size: 13px; }
+  #ui button { margin: 2px; padding: 5px 8px; border: 1px solid #c9b8a5; background: #fff; border-radius: 6px; cursor: pointer; }
+  #ui label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #ui input[type=range] { width: 120px; }
+</style>
+<!-- three.js from a CDN. Pin the version you use on the site. -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="ui">
+  <b>Lion mascot test page</b>
+  <h3>Animation clips</h3><div id="clips"></div>
+  <h3>Jaw (lip sync)</h3>
+  <label>open <input id="jaw" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <label><span>audio lip sync</span><input id="audio" type="file" accept="audio/*" style="width:120px"></label>
+  <h3>Expressions (morph targets)</h3><div id="morphs"></div>
+  <h3>Eyes</h3><label>follow mouse <input id="follow" type="checkbox" checked></label>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { LionMascot, CLIPS, MORPHS } from './LionMascot.js';
+
+const el = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(el.clientWidth, el.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+el.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.8;
+const key = new THREE.DirectionalLight(0xfff2e6, 1.6); key.position.set(-1, 1.5, 2); scene.add(key);
+
+const camera = new THREE.PerspectiveCamera(30, el.clientWidth / el.clientHeight, 0.01, 50);
+camera.position.set(0, 0.05, 2.6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 0, 0);
+
+const lion = await LionMascot.load('./Lion_Mascot.gltf', { size: 1 });   // or './Lion_Mascot.glb'
+scene.add(lion.root);
+lion.play('Idle');
+
+// --- UI
+const clipsDiv = document.getElementById('clips');
+for (const n of CLIPS) {
+  const b = document.createElement('button'); b.textContent = n; b.onclick = () => lion.play(n); clipsDiv.appendChild(b);
+}
+const morphsDiv = document.getElementById('morphs');
+for (const n of MORPHS) {
+  const l = document.createElement('label'); l.innerHTML = `${n} <input type="range" min="0" max="1" step="0.01" value="0">`;
+  l.querySelector('input').oninput = e => lion.setMorph(n, +e.target.value); morphsDiv.appendChild(l);
+}
+const jaw = document.getElementById('jaw');
+jaw.oninput = () => lion.setJaw(+jaw.value > 0 ? +jaw.value : null);
+document.getElementById('audio').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const a = new Audio(URL.createObjectURL(f));
+  lion.speakWith(a); lion.play('Talk'); a.play();
+  a.onended = () => lion.play('Idle');
+};
+const follow = document.getElementById('follow');
+addEventListener('pointermove', e => {
+  if (follow.checked) lion.lookAt((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
+  else lion.lookAt(null);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix();
+  renderer.setSize(el.clientWidth, el.clientHeight);
+});
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  lion.update(clock.getDelta());
+  controls.update();
+  renderer.render(scene, camera);
+});
+window.lion = lion;   // handy for testing in the browser console
+</script>
+</body>
+</html>

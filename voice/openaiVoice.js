@@ -58,7 +58,8 @@ async function getMicrophone() {
 }
 
 // ── The agent's tools, run in the browser via our own API ──
-async function runTool(name, args) {
+// ctx: { onBookingRequest, offeredSlots, previousBooking }
+async function runTool(name, args, ctx = {}) {
   try {
     if (name === "search_dcb_knowledge") {
       const r = await fetch(
@@ -85,12 +86,57 @@ async function runTool(name, args) {
       return await r.json();
     }
     if (name === "book_meeting") {
-      const r = await fetch("/api/book-meeting", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(args),
+      // The parent types their name and email in a form, never out loud.
+      // Return as soon as the form is open, so the Lion can say so now;
+      // the outcome is reported to the Lion when the parent books or closes it.
+      if (!ctx.onBookingRequest)
+        return { error: "Booking is not available here." };
+      const formClosed = ctx.onBookingRequest({
+        start: args.start,
+        slots: ctx.offeredSlots || [],
+        childName: args.childName || "",
+        previous: ctx.previousBooking || null,
       });
-      return await r.json();
+      formClosed.then(async (details) => {
+        if (!details) {
+          ctx.onBookingResult?.({ booked: false, cancelled: true });
+          return;
+        }
+        try {
+          const r = await fetch("/api/book-meeting", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              parentName: details.parentName,
+              email: details.email,
+              start: details.start,
+              childName: args.childName,
+              yearGroup: args.yearGroup,
+              topic: args.topic,
+            }),
+          });
+          const result = await r.json();
+          // Replacing an earlier booking: cancel it once the new one is made
+          if (result.booked && details.replaceEventId) {
+            const c = await fetch("/api/cancel-meeting", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ eventId: details.replaceEventId }),
+            });
+            result.replacedEarlierBooking = c.ok;
+          }
+          ctx.onBookingResult?.(result);
+        } catch {
+          ctx.onBookingResult?.({
+            booked: false,
+            error: "The booking could not be completed.",
+          });
+        }
+      });
+      return {
+        formOpen: true,
+        note: "The booking form is now on the parent's screen. Tell them in one short sentence to add their name and email and press Book, then wait. You'll be told when they have booked or closed the form.",
+      };
     }
     return { error: `Unknown tool ${name}` };
   } catch (err) {
@@ -99,9 +145,29 @@ async function runTool(name, args) {
   }
 }
 
+// Is a transcribed utterance real speech, or noise (a sniff, a cough, "mm")?
+// While the Lion is talking, it takes a few words to interrupt it.
+const FILLERS = new Set(
+  "a an the um uh er erm hm hmm mm mhm ah oh eh huh so and but ok okay yeah yes no right".split(
+    " ",
+  ),
+);
+function isMeaningful(text, lionSpeaking) {
+  const clean = String(text || "")
+    .replace(/[\[(][^\])]*[\])]/g, " ") // [sniff], (coughs)
+    .replace(/[^\p{L}\p{N}\s']/gu, " ")
+    .trim();
+  if (!clean) return false;
+  if (/\p{Script=Han}/u.test(clean))
+    return clean.replace(/\s/g, "").length >= (lionSpeaking ? 4 : 1);
+  const words = clean.toLowerCase().split(/\s+/);
+  if (lionSpeaking) return words.length >= 3; // "thank you" or "mm yes" won't cut the Lion off
+  return words.some((w) => !FILLERS.has(w)) || words.length >= 2;
+}
+
 const TOOL_NOTES = {
   find_meeting_times: "Looking for free times with Admissions…",
-  book_meeting: "Booking the video call…",
+  book_meeting: "A booking form is open on your screen…",
 };
 
 export async function startOpenAIVoiceCall({
@@ -112,6 +178,8 @@ export async function startOpenAIVoiceCall({
   onAudioBlocked,
   context = null,
   languageName = null,
+  onBookingRequest = null, // (request) => Promise<{ parentName, email, start, replaceEventId } | null>
+  onAudioStream = null, // the Lion's voice as a MediaStream (for the mascot's lip sync)
 } = {}) {
   const started = performance.now();
   const elapsed = () => `${Math.round(performance.now() - started)} ms`;
@@ -159,6 +227,7 @@ export async function startOpenAIVoiceCall({
 
   pc.ontrack = (e) => {
     audioEl.srcObject = e.streams[0];
+    onAudioStream?.(e.streams[0]);
     audioEl
       .play()
       .then(() => onAudioBlocked?.(false))
@@ -171,6 +240,7 @@ export async function startOpenAIVoiceCall({
   const finish = (reason = "ended") => {
     if (ended) return;
     ended = true;
+    clearTimeout(replyTimer);
     try {
       captions.clear();
     } catch {
@@ -206,6 +276,50 @@ export async function startOpenAIVoiceCall({
 
   const send = (event) =>
     dc.readyState === "open" && dc.send(JSON.stringify(event));
+
+  // ── Booking state for this call ──
+  const booking = { offeredSlots: [], previousBooking: null };
+
+  // The parent booked (or closed the form): show the card, tell the Lion
+  const bookingFinished = (result) => {
+    if (ended) return;
+    if (result.booked) {
+      booking.previousBooking = {
+        eventId: result.eventId,
+        label: result.label,
+      };
+      onTranscript?.({
+        id: `meeting-${result.eventId || Date.now()}`,
+        role: "note",
+        text: "Video call booked",
+        meeting: {
+          url: result.meetLink,
+          when: result.label,
+          email: result.invitedEmail,
+          replaced: !!result.replacedEarlierBooking,
+        },
+        final: true,
+      });
+    }
+    const text = result.booked
+      ? `The parent has booked the video call for ${result.label}${result.replacedEarlierBooking ? ", replacing their earlier booking" : ""}. The invitation has been emailed to them. Confirm this in one warm sentence (say the day and time, not the email address or link).`
+      : result.cancelled
+        ? "The parent closed the booking form without booking. In one sentence, ask if they would like a different time or have any other questions."
+        : `The booking didn't go through (${result.error || "unknown problem"}). Apologise briefly and offer to try another time.`;
+    send({
+      type: "conversation.item.create",
+      item: {
+        type: "message",
+        role: "system",
+        content: [{ type: "input_text", text }],
+      },
+    });
+    // Only one reply at a time: if the Lion is mid-reply, confirm right after it
+    if (responseActive) confirmAfterReply = true;
+    else send({ type: "response.create" });
+  };
+  let responseActive = false;
+  let confirmAfterReply = false;
 
   // ── Sources waiting to be shown after the next spoken answer ──
   const pendingSources = [];
@@ -324,6 +438,15 @@ export async function startOpenAIVoiceCall({
     };
   })();
 
+  // ── Turn-taking: Compass decides when the Lion replies ──
+  let lionSpeaking = false;
+  let replyTimer = null;
+  const scheduleReply = () => {
+    clearTimeout(replyTimer);
+    // a short pause, in case the parent is only taking a breath mid-thought
+    replyTimer = setTimeout(() => send({ type: "response.create" }), 700);
+  };
+
   // ── Events from OpenAI ──
   const partial = new Map(); // item_id → text so far
   const pendingTools = []; // promises of tool outputs for the current response
@@ -341,7 +464,8 @@ export async function startOpenAIVoiceCall({
 
       // The parent
       case "input_audio_buffer.speech_started":
-        onStatus?.("listening");
+        clearTimeout(replyTimer); // the parent is still talking
+        if (!lionSpeaking) onStatus?.("listening");
         break;
       case "conversation.item.input_audio_transcription.delta": {
         const text = (partial.get(e.item_id) || "") + (e.delta || "");
@@ -349,29 +473,54 @@ export async function startOpenAIVoiceCall({
         onTranscript?.({ id: e.item_id, role: "user", text });
         break;
       }
-      case "conversation.item.input_audio_transcription.completed":
+      case "conversation.item.input_audio_transcription.completed": {
         partial.delete(e.item_id);
+        const said = e.transcript || "";
+        if (!isMeaningful(said, lionSpeaking)) {
+          // noise: forget it completely (no caption, no reply, no interruption)
+          log("ignored noise:", JSON.stringify(said));
+          send({ type: "conversation.item.delete", item_id: e.item_id });
+          onTranscript?.({
+            id: e.item_id,
+            role: "user",
+            text: "",
+            final: true,
+          });
+          break;
+        }
         onTranscript?.({
           id: e.item_id,
           role: "user",
-          text: e.transcript || "",
+          text: said,
           final: true,
         });
+        if (lionSpeaking) {
+          // real words while the Lion talks: let the parent take over
+          log("parent interrupted");
+          send({ type: "response.cancel" });
+          send({ type: "output_audio_buffer.clear" });
+        }
+        scheduleReply();
         break;
+      }
 
       // The Lion
       case "response.created":
+        responseActive = true;
         onStatus?.("thinking");
         break;
       case "output_audio_buffer.started":
+        lionSpeaking = true;
         onStatus?.("speaking");
         captions.audioStarted();
         break;
       case "output_audio_buffer.stopped":
+        lionSpeaking = false;
         onStatus?.("listening");
         captions.audioStopped();
         break;
       case "output_audio_buffer.cleared": // the parent interrupted
+        lionSpeaking = false;
         onStatus?.("listening");
         captions.audioStopped(true);
         break;
@@ -400,7 +549,26 @@ export async function startOpenAIVoiceCall({
           });
         }
         pendingTools.push(
-          runTool(e.name, args).then((result) => {
+          runTool(e.name, args, {
+            onBookingRequest,
+            onBookingResult: bookingFinished,
+            offeredSlots: booking.offeredSlots,
+            previousBooking: booking.previousBooking,
+          }).then((result) => {
+            if (e.name === "find_meeting_times" && result.slots?.length) {
+              booking.offeredSlots = result.slots;
+            }
+
+            // Free times with Admissions: listed on screen while the Lion offers them
+            if (e.name === "find_meeting_times" && result.slots?.length) {
+              onTranscript?.({
+                id: `slots-${e.call_id}`,
+                role: "note",
+                text: "Free times for a video call with Admissions",
+                slots: result.slots.map((sl) => sl.label),
+                final: true,
+              });
+            }
             // Photos the parent asked to see: on screen straight away
             if (
               e.name === "show_photos" &&
@@ -445,6 +613,12 @@ export async function startOpenAIVoiceCall({
         break;
       }
       case "response.done": {
+        responseActive = false;
+        if (confirmAfterReply && !pendingTools.length) {
+          confirmAfterReply = false;
+          send({ type: "response.create" });
+          break;
+        }
         // (the status returns to "listening" when the audio finishes playing)
         if (!pendingTools.length) break;
         const outputs = await Promise.all(pendingTools.splice(0));
@@ -500,6 +674,23 @@ export async function startOpenAIVoiceCall({
   }
 
   return {
+    // The language button during a call: no restart needed, the Lion switches
+    setLanguage: (name) => {
+      send({
+        type: "conversation.item.create",
+        item: {
+          type: "message",
+          role: "system",
+          content: [
+            {
+              type: "input_text",
+              text: `The parent has chosen ${name}. From now on, speak ${name} naturally and fluently, keeping the whole conversation's context.`,
+            },
+          ],
+        },
+      });
+      log("language switched to", name);
+    },
     setMuted: (muted) =>
       mic.getAudioTracks().forEach((t) => (t.enabled = !muted)),
     end: () => finish("ended"),

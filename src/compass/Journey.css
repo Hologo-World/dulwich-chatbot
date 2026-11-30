@@ -546,3 +546,31 @@
 .drawer__photos .answer-media__strip {
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
 }
+
+/* Setup: the two kinds of interests */
+.interest-picker__group {
+  margin: 0.25rem 0 -0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted, #5c6678);
+}
+
+/* Cards built from the knowledge base */
+.jcard__why {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--jade, #2e6a5c);
+  font-weight: 500;
+}
+.kb-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted, #5c6678);
+}
+.drawer__why p {
+  margin: 0.25rem 0 0;
+}
+.drawer__sources {
+  font-size: 0.85rem;
+  color: var(--muted, #5c6678);
+}

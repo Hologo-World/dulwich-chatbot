@@ -1,0 +1,39 @@
+/* The 3D Lion mascot: a transparent canvas inside a sized box */
+.lion-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+.lion-avatar canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.lion-avatar__emoji {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+/* Sizes */
+.lion-avatar--call {
+  width: 150px;
+  height: 150px;
+}
+.lion-avatar--hello {
+  width: 170px;
+  height: 170px;
+}
+@media (max-width: 640px) {
+  .lion-avatar--call {
+    width: 120px;
+    height: 120px;
+  }
+  .lion-avatar--hello {
+    width: 130px;
+    height: 130px;
+  }
+}
