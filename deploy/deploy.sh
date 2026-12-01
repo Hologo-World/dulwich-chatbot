@@ -13,4 +13,4 @@ npm run build
 echo "▸ Restarting Compass"
 sudo /usr/bin/systemctl restart compass
 sleep 2
-sudo /usr/bin/systemctl status compass --no-pager --lines=5
+systemctl status compass --no-pager --lines=5
