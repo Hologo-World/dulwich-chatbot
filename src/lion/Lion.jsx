@@ -22,7 +22,7 @@ import {
 import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
 import { findGapTopics, logGap } from "../compass/gaps";
 import { cleanAnswer, mediaFor, spokenLinks, VIRTUAL_TOUR } from "./media";
-import { startOpenAIVoiceCall } from "../voice/openaiVoice";
+import { startOpenAIVoiceCall } from "../../voice/openaiVoice";
 import { askOpenAI } from "../chat/openaiChat";
 import { track } from "../analytics/track";
 import "./LionChat.css";
