@@ -6,7 +6,7 @@ const Admin = lazy(() => import("./admin/Admin"));
 const isAdminHash = () => window.location.hash.startsWith("#/admin");
 
 // Change this before sharing with your testers
-const TEST_PASSWORD = "akema-beta-2026";
+const TEST_PASSWORD = "compassv2-dcb-2026";
 
 function App() {
   const [admin, setAdmin] = useState(isAdminHash);
