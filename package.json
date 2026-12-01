@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:knowledge": "node scripts/build-knowledge.mjs",
-    "lint": "eslint .",
-    "preview": "vite preview",
-    "start": "node server/index.mjs"
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "build:knowledge": "node scripts/build-knowledge.mjs"
   },
   "dependencies": {
     "express": "^5.3.0",
