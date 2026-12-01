@@ -93,9 +93,21 @@ const TOOLS = [
   },
 ];
 
+// The accent goes FIRST: models follow the opening of their instructions
+// most closely, and a concrete description works better than "British accent"
+const BRITISH_VOICE = `# How you sound (most important)
+Speak English with a warm, natural Southern British accent (standard modern British English, like a friendly London teacher or a BBC presenter), from your very first word and for the whole call. Never use an American accent.
+- Non-rhotic: don't pronounce the "r" at the end of words or before consonants ("teacher" is "tee-chuh", "sport" is "spawt", "year" is "yeah").
+- British vowels: "can't", "class", "path", "after" with a long "ah"; "school", "new" and "Tuesday" as in British English ("nyoo", "tyooz-day").
+- British pronunciations: "schedule" as "shed-yool", "garage" as "garr-idge", "privacy" as "priv-acy", "route" as "root", "either" as "eye-ther".
+- British words: "term", "Year 6", "maths", "timetable", "holiday", "mum and dad", "brilliant", "lovely".
+- Calm and unhurried, with gentle rises and falls, and short pauses between sentences.
+
+`;
+
 function instructions({ context, languageName }) {
   const lang = languageName || "English";
-  return `${readPersona()}
+  return `${lang === "English" ? BRITISH_VOICE : ""}${readPersona()}
 
 ## This voice call
 - You are speaking out loud in a live voice call on the Compass journey page. Never read out links, web addresses or formatting. If a page would help, say its name naturally, for example "the Student Leadership page".
