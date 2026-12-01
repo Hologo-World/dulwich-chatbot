@@ -1,102 +1,78 @@
 // ─────────────────────────────────────────────────────────────
-// Builds the local knowledge index the voice agent searches:
-//   npm run build:knowledge            (files + DCB website pages)
-//   npm run build:knowledge -- --no-web  (files only)
-//   npm run build:knowledge -- --include-drafts  (also files named DRAFT)
-//
-// Sources:
-//   1. Every file in knowledge/sources/ (and its subfolders):
-//        .pdf .docx .md .txt .html .htm .json
-//      Put the documents from Akema's knowledge base here, or Akema's export.
-//      JSON: an array of { title, url?, text } (or { items: [...] }).
-//   2. The verified DCB pages listed in voice/persona.md (unless --no-web).
-//
-// Output: knowledge/index.json — passages ("chunks") with title, url, source.
-// Re-run whenever the documents or DCB's website change.
+// Production server for a dedicated VM.
+//   • serves the built site (dist/, from `npm run build`)
+//   • runs the /api endpoints (the same files as in development)
+// Runs behind a reverse proxy (nginx), which handles HTTPS. Start with `npm start`.
+// Settings come from the environment (see deploy/compass.env.example).
 // ─────────────────────────────────────────────────────────────
+import express from "express";
 import fs from "node:fs";
 import path from "node:path";
-import { fetchPageFull, verifiedPages } from "../api/_knowledge.js";
-import {
-  chunk,
-  isDraft,
-  readFile,
-  saveBuiltKnowledge,
-} from "../api/_ingest.js";
+import { fileURLToPath } from "node:url";
 
-const INCLUDE_DRAFTS = process.argv.includes("--include-drafts");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(ROOT, "dist");
+const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || "127.0.0.1"; // only the proxy talks to us
 
-const ROOT = process.cwd();
-const SOURCES = path.join(ROOT, "knowledge", "sources");
-const OUT = path.join(ROOT, "knowledge", "index.json");
-const NO_WEB = process.argv.includes("--no-web");
+process.chdir(ROOT); // the API reads voice/ and knowledge/ relative to here
 
-function walk(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .flatMap((d) =>
-      d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)],
-    );
-}
+const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", 1); // behind the proxy
 
-const chunks = [];
-const images = []; // photos from DCB's pages, with their descriptions
-const add = (doc, source) =>
-  chunk(doc.text).forEach((text, i) =>
-    chunks.push({
-      id: `${chunks.length}`,
-      title: doc.title,
-      url: doc.url || null,
-      source,
-      part: i + 1,
-      text,
-    }),
-  );
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "microphone=(self), camera=()");
+  next();
+});
 
-// 1. Documents
-const all = walk(SOURCES).filter((f) => !path.basename(f).startsWith("."));
-const drafts = all.filter(isDraft);
-const files = INCLUDE_DRAFTS ? all : all.filter((f) => !isDraft(f));
-console.log(`Reading ${files.length} file(s) from knowledge/sources…`);
-if (drafts.length && !INCLUDE_DRAFTS) {
-  console.log(
-    `  (left out ${drafts.length} DRAFT file(s); add --include-drafts to include them)`,
-  );
-}
-for (const f of files) {
-  const docs = await readFile(f);
-  docs.forEach((d) => add(d, path.relative(ROOT, f)));
-  if (docs.length)
-    console.log(
-      `  ✓ ${path.relative(SOURCES, f)} (${docs.length} document${docs.length > 1 ? "s" : ""})`,
-    );
-}
+// Uploaded documents arrive as base64 JSON: allow up to 25 MB
+app.use("/api", express.json({ limit: "25mb" }));
 
-// 2. DCB website pages
-if (!NO_WEB) {
-  const pages = verifiedPages();
-  console.log(`\nReading ${pages.length} verified DCB pages…`);
-  for (const p of pages) {
-    try {
-      const { text, images: imgs } = await fetchPageFull(p.url, 15000);
-      add({ title: p.title, url: p.url, text }, "website");
-      imgs.forEach((img) => {
-        if (!images.some((i) => i.url === img.url))
-          images.push({ ...img, page: p.url, pageTitle: p.title });
-      });
-      console.log(
-        `  ✓ ${p.title}${imgs.length ? ` (${imgs.length} photos)` : ""}`,
-      );
-    } catch (err) {
-      console.log(`  ✗ ${p.title}: ${err.message}`);
-    }
-    await new Promise((r) => setTimeout(r, 800)); // be gentle with DCB's server
+// /api/<name> → api/<name>.js (files starting with "_" are internal)
+const handlers = new Map();
+async function handlerFor(name) {
+  if (!handlers.has(name)) {
+    const file = path.join(ROOT, "api", `${name}.js`);
+    if (!fs.existsSync(file)) return null;
+    handlers.set(name, (await import(file)).default);
   }
+  return handlers.get(name);
 }
+app.all("/api/:name", async (req, res) => {
+  const name = req.params.name;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name))
+    return res.status(404).json({ error: "Not found" });
+  try {
+    const handler = await handlerFor(name);
+    if (!handler) return res.status(404).json({ error: "Not found" });
+    await handler(req, res);
+  } catch (err) {
+    console.error(`[api] /api/${name} failed:`, err);
+    if (!res.headersSent) res.status(500).json({ error: "Server error" });
+  }
+});
 
-const where = await saveBuiltKnowledge(chunks, NO_WEB ? null : images);
-console.log(
-  `\nSaved ${chunks.length} passages${NO_WEB ? "" : ` and ${images.length} photos`} to ${where === "mysql" ? "MySQL" : "knowledge/index.json"}`,
+// The site: long caching for hashed assets, none for index.html
+app.use(
+  "/assets",
+  express.static(path.join(DIST, "assets"), {
+    maxAge: "365d",
+    immutable: true,
+  }),
 );
-process.exit(0); // close the database connection
+app.use(express.static(DIST, { index: false, maxAge: "1h" }));
+app.use((req, res) => {
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(path.join(DIST, "index.html"));
+});
+
+app.listen(PORT, HOST, () => {
+  console.log(`Compass is running on http://${HOST}:${PORT}`);
+  console.log(
+    `Storage: ${process.env.DATABASE_URL ? "MySQL" : "files in data/ and knowledge/"}`,
+  );
+});
