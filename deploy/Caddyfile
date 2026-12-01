@@ -1,0 +1,15 @@
+# Caddy gets and renews the HTTPS certificate automatically.
+compass.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3000
+	log {
+		output file /var/log/caddy/compass.log
+	}
+}
