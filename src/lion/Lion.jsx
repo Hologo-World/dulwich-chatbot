@@ -28,7 +28,7 @@ import { track } from "../analytics/track";
 import "./LionChat.css";
 
 // The 3D mascot loads only when first shown (three.js is large)
-const LionAvatar = lazy(() => import("../mascot/LionAvatar"));
+const LionAvatar = lazy(() => import("../../mascot/LionAvatar"));
 // The mascot's mood for each call status
 const AVATAR_STATE = {
   connecting: "connecting",
