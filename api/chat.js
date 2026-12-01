@@ -76,10 +76,12 @@ const textOf = (data) =>
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });
-  if (!process.env.OPENAI_API_KEY)
+  if (!process.env.OPENAI_API_KEY) {
+    console.error("[chat] OPENAI_API_KEY is not set");
     return res
-      .status(500)
-      .json({ error: "OPENAI_API_KEY is not set on the server." });
+      .status(503)
+      .json({ error: "The Lion couldn’t answer just now. Please try again." });
+  }
 
   const p = params(req);
   const messages = (Array.isArray(p.messages) ? p.messages : [])
@@ -150,7 +152,6 @@ export default async function handler(req, res) {
       .json({
         answer: textOf(data),
         sources: sources.slice(0, 6),
-        model: MODEL,
         ms: Date.now() - started,
       });
   } catch (err) {

@@ -22,13 +22,13 @@ import {
 import { emptyFamily, loadFamily, saveFamily } from "../compass/storage";
 import { findGapTopics, logGap } from "../compass/gaps";
 import { cleanAnswer, mediaFor, spokenLinks, VIRTUAL_TOUR } from "./media";
-import { startOpenAIVoiceCall } from "../../voice/openaiVoice";
+import { startOpenAIVoiceCall } from "../voice/openaiVoice";
 import { askOpenAI } from "../chat/openaiChat";
 import { track } from "../analytics/track";
 import "./LionChat.css";
 
 // The 3D mascot loads only when first shown (three.js is large)
-const LionAvatar = lazy(() => import("../../mascot/LionAvatar"));
+const LionAvatar = lazy(() => import("../mascot/LionAvatar"));
 // The mascot's mood for each call status
 const AVATAR_STATE = {
   connecting: "connecting",
@@ -62,17 +62,18 @@ function Mascot({ state = "idle", stream = null, className = "" }) {
 // The Akema bubble stays a separate, optional full chat.
 // ─────────────────────────────────────────────────────────────
 
-// Which service runs voice calls: "openai" (gpt-realtime-2) or "akema".
-// Set VITE_VOICE_PROVIDER in .env.local / Vercel. Text chat always uses Akema.
+// Which service runs voice calls.
+// Set VITE_VOICE_PROVIDER: "akema", or a neutral word like "lion" for our own
+// service (the value is built into the site, so no provider names).
 const VOICE_PROVIDER = (
   import.meta.env.VITE_VOICE_PROVIDER || "akema"
 ).toLowerCase();
-const USE_OPENAI_VOICE = VOICE_PROVIDER === "openai";
+const USE_OPENAI_VOICE = VOICE_PROVIDER !== "akema"; // any other value (e.g. "lion") = our own service
 const startCallWith = USE_OPENAI_VOICE ? startOpenAIVoiceCall : startVoiceCall;
 // Which service answers typed questions (chat, journey cards, pathways):
 // "openai" (our DCB knowledge base, /api/chat) or "akema"
 const USE_OPENAI_CHAT =
-  (import.meta.env.VITE_CHAT_PROVIDER || "akema").toLowerCase() === "openai";
+  (import.meta.env.VITE_CHAT_PROVIDER || "akema").toLowerCase() !== "akema";
 
 const LionContext = createContext(null);
 export const useLion = () => useContext(LionContext);
@@ -274,11 +275,18 @@ export function LionProvider({ children, onLink, onOpen }) {
             { role: "user", content: m.question },
             { role: "assistant", content: m.answer },
           ]);
-        answer = await askOpenAI(question, {
-          history,
-          context: context || pageContext.current,
-          languageName: langName || null,
-        });
+        try {
+          answer = await askOpenAI(question, {
+            history,
+            context: context || pageContext.current,
+            languageName: langName || null,
+          });
+        } catch {
+          // The main service is unavailable (e.g. out of credit): answer
+          // through the backup so the family still gets a reply
+          console.info("[compass chat] using the backup service");
+          answer = await askInline(message, { conversationKey: key });
+        }
       } else {
         answer = await askInline(message, { conversationKey: key });
       }
@@ -593,6 +601,7 @@ function LionSheet() {
   }, [sheetOpen, languages.current]);
 
   const startingRef = useRef(false);
+  const backupVoiceRef = useRef(false); // switched on if the main voice service fails
 
   // carryOver: lines to continue with when a call is restarted
   // (e.g. after a language change), so it stays one conversation
@@ -616,7 +625,9 @@ function LionSheet() {
       muted: false,
     });
     try {
-      callRef.current = await startCallWith({
+      callRef.current = await (
+        backupVoiceRef.current ? startVoiceCall : startCallWith
+      )({
         conversationKey: callKey,
         context,
         languageName:
@@ -829,9 +840,20 @@ function LionSheet() {
       });
       startingRef.current = false; // the call is up; callRef guards from here
     } catch (err) {
-      console.error("[compass] voice call failed", err);
+      console.error("[compass] voice call failed", err?.code || "");
       startingRef.current = false;
       callRef.current = null;
+      // The main voice service is unavailable: try the backup voice once
+      if (
+        USE_OPENAI_VOICE &&
+        err?.code === "service" &&
+        !backupVoiceRef.current
+      ) {
+        console.info("[compass voice] using the backup voice service");
+        backupVoiceRef.current = true;
+        startCall(true, carryOver);
+        return;
+      }
       setCall({
         status: "error",
         lines: [],

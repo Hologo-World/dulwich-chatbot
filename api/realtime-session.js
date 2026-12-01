@@ -127,18 +127,25 @@ function instructions({ context, languageName }) {
 ${context ? `\n## What the family has already shared on the journey page\n${context}\nUse this straight away and never ask for any of it again.` : ""}`;
 }
 
+// Generic messages for visitors; provider details stay in the server log
+const BUSY =
+  "The voice service is busy right now. Please try again in a moment.";
+const UNAVAILABLE = "Voice is unavailable right now.";
+
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });
   if (!process.env.OPENAI_API_KEY) {
-    return res
-      .status(500)
-      .json({ error: "OPENAI_API_KEY is not set on the server." });
+    console.error("[realtime-session] OPENAI_API_KEY is not set");
+    return res.status(503).json({ error: UNAVAILABLE });
   }
 
   const p = params(req);
   const context = String(p.context || "").slice(0, 1500);
   const languageName = String(p.languageName || "").slice(0, 40);
+  const offer = String(p.sdp || "");
+  if (!offer.startsWith("v="))
+    return res.status(400).json({ error: "Missing connection offer" });
 
   const session = {
     type: "realtime",
@@ -150,7 +157,6 @@ export default async function handler(req, res) {
       input: {
         transcription: { model: TRANSCRIBE },
         noise_reduction: { type: "near_field" }, // fewer stray words from background noise
-        // Waits for the parent to finish their thought, so they aren't cut off mid-sentence
         // Compass decides when to interrupt and when to reply (see
         // openaiVoice.js), so a sniff or cough never stops the Lion
         turn_detection: {
@@ -166,6 +172,7 @@ export default async function handler(req, res) {
   if (EFFORT) session.reasoning = { effort: EFFORT };
 
   try {
+    // 1. A short-lived key for this call (never sent to the browser)
     const r = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
       method: "POST",
       headers: {
@@ -179,23 +186,41 @@ export default async function handler(req, res) {
     });
     const data = await r.json();
     if (!r.ok) {
-      console.error("[realtime-session] OpenAI refused:", r.status, data);
-      return res.status(r.status === 429 ? 429 : 502).json({
-        error:
-          data?.error?.message || "OpenAI could not start a voice session.",
-      });
+      console.error(
+        "[realtime-session] provider refused the session:",
+        r.status,
+        data?.error?.code,
+        data?.error?.message,
+      );
+      return res
+        .status(r.status === 429 ? 429 : 503)
+        .json({ error: r.status === 429 ? BUSY : UNAVAILABLE });
     }
-    res
-      .status(200)
-      .json({
-        value: data.value,
-        expires_at: data.expires_at,
-        model: MODEL,
-        voice: VOICE,
-        speed: SPEED,
-      });
+
+    // 2. Connect the call on the browser's behalf: the browser only ever
+    //    talks to this site, and gets back the connection answer
+    const answer = await fetch("https://api.openai.com/v1/realtime/calls", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${data.value}`,
+        "Content-Type": "application/sdp",
+      },
+      body: offer,
+    });
+    const sdp = await answer.text();
+    if (!answer.ok) {
+      console.error(
+        "[realtime-session] provider refused the call:",
+        answer.status,
+        sdp.slice(0, 300),
+      );
+      return res
+        .status(answer.status === 429 ? 429 : 503)
+        .json({ error: answer.status === 429 ? BUSY : UNAVAILABLE });
+    }
+    res.status(200).json({ sdp, speed: SPEED });
   } catch (err) {
     console.error("[realtime-session]", err);
-    res.status(502).json({ error: "Could not reach OpenAI." });
+    res.status(503).json({ error: UNAVAILABLE });
   }
 }

@@ -13,7 +13,7 @@
 // /api/meeting-slots, /api/book-meeting) through the data channel.
 // ─────────────────────────────────────────────────────────────
 
-const log = (...a) => console.info("[compass voice/openai]", ...a);
+const log = (...a) => console.info("[compass voice]", ...a);
 
 function voiceError(code, message) {
   const err = new Error(message);
@@ -140,7 +140,7 @@ async function runTool(name, args, ctx = {}) {
     }
     return { error: `Unknown tool ${name}` };
   } catch (err) {
-    console.error("[compass voice/openai] tool failed", name, err);
+    console.error("[compass voice] tool failed", name, err);
     return { error: "The tool could not be reached just now." };
   }
 }
@@ -188,37 +188,10 @@ export async function startOpenAIVoiceCall({
   const mic = await getMicrophone();
   log("microphone OK after", elapsed());
 
-  // 1. A short-lived key from our server, with persona, context and tools set
-  let token;
+  // The call is connected through this site's server (see step 3)
   let speed = 1;
-  try {
-    const r = await fetch("/api/realtime-session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ context, languageName }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      mic.getTracks().forEach((t) => t.stop());
-      log("session refused:", r.status, data.error);
-      throw voiceError(
-        r.status === 429 ? "lines-busy" : "service",
-        data.error || "Voice is unavailable.",
-      );
-    }
-    token = data.value;
-    speed = Number(data.speed) || 1;
-    log(
-      "session key ready after",
-      elapsed(),
-      `(${data.model}, voice ${data.voice}, speed ${speed})`,
-    );
-  } catch (err) {
-    mic.getTracks().forEach((t) => t.stop());
-    throw err.code ? err : voiceError("service", err.message);
-  }
 
-  // 2. WebRTC connection straight to OpenAI
+  // 2. The WebRTC connection
   const pc = new RTCPeerConnection();
   const audioEl = document.createElement("audio");
   audioEl.autoplay = true;
@@ -346,6 +319,7 @@ export async function startOpenAIVoiceCall({
     let playing = false;
     let timer = null;
     let rate = 13 * speed; // characters a second; corrected after each answer
+    let learned = false;
     let playStart = 0;
     let playKeys = new Set(); // captions spoken during this stretch of audio
     let playSpoken = 0; // characters of those already finished
@@ -422,6 +396,7 @@ export async function startOpenAIVoiceCall({
         if (!interrupted && seconds > 2 && spoken > 30) {
           const measured = spoken / seconds;
           rate = Math.min(22, Math.max(7, rate * 0.5 + measured * 0.5));
+          learned = true;
           log(
             `caption pace ${rate.toFixed(1)} characters/s (measured ${measured.toFixed(1)})`,
           );
@@ -434,6 +409,9 @@ export async function startOpenAIVoiceCall({
       clear() {
         stop();
         items.length = 0;
+      },
+      setSpeed(sp) {
+        if (!learned) rate = 13 * sp;
       },
     };
   })();
@@ -637,7 +615,10 @@ export async function startOpenAIVoiceCall({
       }
 
       case "error":
-        console.error("[compass voice/openai] OpenAI error:", e.error);
+        console.error(
+          "[compass voice] error:",
+          e.error?.code || e.error?.type || "unknown",
+        );
         break;
       default:
         break;
@@ -652,23 +633,33 @@ export async function startOpenAIVoiceCall({
     send({ type: "response.create" }); // the Lion greets first
   };
 
-  // 3. Exchange connection details (SDP) with OpenAI
+  // 3. Exchange connection details through this site's server, which adds
+  //    the persona, the child's details and the tools, and connects the call
   try {
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    const sdp = await fetch("https://api.openai.com/v1/realtime/calls", {
+    const r = await fetch("/api/realtime-session", {
       method: "POST",
-      body: offer.sdp,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/sdp",
-      },
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sdp: offer.sdp, context, languageName }),
     });
-    if (!sdp.ok)
-      throw new Error(`OpenAI answered ${sdp.status}: ${await sdp.text()}`);
-    await pc.setRemoteDescription({ type: "answer", sdp: await sdp.text() });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.sdp) {
+      const err = voiceError(
+        r.status === 429 ? "lines-busy" : "service",
+        data.error || "Voice is unavailable.",
+      );
+      log("the call could not be connected:", r.status);
+      finish("CONNECT_FAILED");
+      throw err;
+    }
+    speed = Number(data.speed) || 1;
+    captions.setSpeed?.(speed);
+    await pc.setRemoteDescription({ type: "answer", sdp: data.sdp });
+    log("connected after", elapsed());
   } catch (err) {
-    console.error("[compass voice/openai] could not connect", err);
+    if (err.code) throw err;
+    console.error("[compass voice] could not connect", err);
     finish("CONNECT_FAILED");
     throw voiceError("service", "The voice service could not be reached.");
   }

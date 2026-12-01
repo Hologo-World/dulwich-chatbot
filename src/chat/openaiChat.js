@@ -21,7 +21,7 @@ export async function askOpenAI(
       data.error || "The Lion couldn’t answer just now. Please try again.",
     );
   console.info(
-    `[compass chat] answered in ${data.ms} ms (${data.model}) from`,
+    `[compass chat] answered in ${data.ms} ms from`,
     (data.sources || []).map((s) => s.title),
   );
   return data.answer || "I’m sorry, I don’t have an answer for that just now.";

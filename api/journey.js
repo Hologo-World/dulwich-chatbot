@@ -273,12 +273,7 @@ ${passages.map((x, i) => `[${i + 1}] ${x.title}\n${x.text}`).join("\n\n")}`;
           : null,
       };
     });
-    const result = {
-      cards,
-      section: child.section,
-      ms: Date.now() - started,
-      model: MODEL,
-    };
+    const result = { cards, section: child.section, ms: Date.now() - started };
     if (cache.size > 200) cache.delete(cache.keys().next().value);
     cache.set(key, result);
     res.status(200).json(result);
